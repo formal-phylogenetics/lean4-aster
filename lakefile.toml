@@ -40,6 +40,38 @@ name = "Allman2011"
 git = "https://github.com/formal-phylogenetics/lean4-allman2011"
 rev = "d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78"
 
+# wASTRAL (Zhang, Mirarab 2022b): the consistency of its weighted scores, and the placement, cost
+# and divide-and-conquer of the search that this paper calls ASTER.
+[[require]]
+name = "Wastral"
+git = "https://github.com/formal-phylogenetics/lean4-wastral"
+rev = "f3f51d358c25d9c38dd13174068099213f166707"
+
+# ASTRAL-II (Mirarab, Warnow 2015): the score of gene trees with polytomies.
+[[require]]
+name = "AstralII"
+git = "https://github.com/formal-phylogenetics/lean4-astral-ii"
+rev = "10eca4625a4c4c28f84a8f6da6b554419e978312"
+
+# ASTRAL-III (Zhang et al. 2018): its running time.
+[[require]]
+name = "AstralIII"
+git = "https://github.com/formal-phylogenetics/lean4-astral-iii"
+rev = "64b5db1545fe9bb508dac85e3374bb55623073c3"
+
+# ASTRAL-Pro (Zhang et al. 2020): its score, its consistency under duplication and loss, and its
+# agreement with ASTRAL on single-copy gene trees.
+[[require]]
+name = "AstralPro"
+git = "https://github.com/formal-phylogenetics/lean4-astral-pro"
+rev = "c7814b0ea75baff1a16383f144a3fee56c8353f4"
+
+# ASTRAL-multi (Rabiee, Sayyari, Mirarab 2019): consistency with several individuals per species.
+[[require]]
+name = "AstralMulti"
+git = "https://github.com/formal-phylogenetics/lean4-astral-multi"
+rev = "974b82e688f857b5846ec261ddc2ede6ab6cb77c"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

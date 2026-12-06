@@ -8,26 +8,26 @@
 # Aster/External/ (CONVENTIONS, Section 6); rows prefixed with a source's key are cited results
 # formalized here.
 intro:quartets	claim	0
-intro:consistent-sum	claim	0	intro:quartets,astral:thm2:quartet,astral:thm2,caster:thm1
-intro:no-enumeration	claim	0	astral:supp:W
-aster:same-strategy	claim	0	intro:consistent-sum
-aster:placement	claim	0
+intro:consistent-sum	claim	0	intro:quartets,astral:thm2:quartet,astral:thm2,caster:thm1,wastral:thm:1,wastral:rem:1,wastral:rem:2,astral-pro:thm2,astral-pro:thm2:returns,astral-pro:sc:msc
+intro:no-enumeration	claim	0	astral:supp:W,astral-pro:lemma4
+aster:same-strategy	claim	0	intro:consistent-sum,wastral:hybrid:special,wastral:disc:nphard,wastral:thm:4
+aster:placement	claim	0	wastral:thm:3
 aster:nni	claim	0
 aster:dp	claim	0
-aster:dac	claim	0
+aster:dac	claim	0	wastral:thm:5,wastral:thm:6
 astraliv:consistency	claim	0	astral:thm2
-astraliv:multi	claim	0
-astraliv:linear	claim	0
-wastral:weights	claim	0
-astralpro:score	claim	0
-astralpro:aster	claim	0
-astralpro:single-copy	claim	0
-astralpro:polytomies	claim	0
-caster:quartet-sum	claim	0
-caster:consistent	claim	0	caster:thm1
-caster:site	claim	0	caster:thm1
-caster:pair	claim	0	caster:models
-caster:general	claim	0	caster:models
+astraliv:multi	claim	0	astral-multi:sec2.2:consistency,astral-multi:sec2.4:default-consistency
+astraliv:linear	claim	0	wastral:prop:4,astral-iii:X:linear,astral-iii:D:linear,astral-iii:thm1,astral-iii:thm1:nk,astral-iii:thm1:enumeration
+sec-wastral:weights	claim	0	wastral:hybrid:special,wastral:thm:1,wastral:rem:1
+astralpro:score	claim	0	astral-pro:prop1:unrooted,astral-pro:lemma4
+astralpro:aster	claim	0	aster:dp
+astralpro:single-copy	claim	0	astral-pro:sc:reduce,astral-pro:claim2
+astralpro:polytomies	claim	0	astral-ii:poly:intact
+sec-caster:quartet-sum	claim	0
+sec-caster:consistent	claim	0	caster:thm1
+sec-caster:site	claim	0	caster:thm1
+sec-caster:pair	claim	0	caster:models
+sec-caster:general	claim	0	caster:models
 # disc:central is also the "theoretical advantages (Allman et al. 2011)" of the introduction.
 disc:central	claim	0	astral:thm2:quartet
 disc:gene-flow	claim	0	solislemus2016:anomaly
@@ -48,3 +48,38 @@ caster:models	claim	0
 # caster:thm1 has no Lean declaration: the step that averages over the multispecies coalescent is not
 # formalized (the report, Section 9).
 caster:thm1	theorem	0	caster:site:gene,caster:pair:gene
+# Results of lean4-wastral (Zhang, Mirarab 2022b), restated in Aster/External/ZhangMirarab2022b/.
+wastral:hybrid:special	claim	0
+wastral:disc:nphard	claim	0
+wastral:thm:1	theorem	0
+wastral:rem:1	claim	0
+wastral:rem:2	claim	0
+wastral:thm:3	theorem	0
+wastral:thm:4	theorem	0
+wastral:prop:4	proposition	0
+wastral:thm:5	theorem	0
+wastral:thm:6	theorem	0
+# Results of lean4-astral-pro (Zhang et al. 2020), restated in Aster/External/ZhangEtAl2020/.
+astral-pro:prop1	proposition	0
+astral-pro:prop1:unrooted	claim	0
+astral-pro:lemma2	lemma	0
+astral-pro:lemma4	lemma	0
+astral-pro:thm1	theorem	0
+astral-pro:sc:reduce	claim	0
+astral-pro:claim2	claim	0
+astral-pro:prop3	proposition	0
+astral-pro:thm2	theorem	0
+astral-pro:thm2:returns	claim	0
+astral-pro:sc:msc	claim	0
+# Results of lean4-astral-iii (Zhang et al. 2018), restated in Aster/External/ZhangEtAl2018/.
+astral-iii:X:linear	claim	0
+astral-iii:D:linear	claim	0
+astral-iii:thm1	theorem	0
+astral-iii:thm1:nk	claim	0
+astral-iii:thm1:enumeration	claim	0
+# Results of lean4-astral-ii (Mirarab, Warnow 2015), restated in Aster/External/MirarabWarnow2015/.
+astral-ii:poly:intact	claim	0
+# Results of lean4-astral-multi (Rabiee, Sayyari, Mirarab 2019), restated in
+# Aster/External/RabieeEtAl2019/.
+astral-multi:sec2.2:consistency	claim	0
+astral-multi:sec2.4:default-consistency	claim	0

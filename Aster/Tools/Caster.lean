@@ -18,16 +18,16 @@ tree `ab|cd` the weight `siteWeight π (m a) (m b) (m c) (m d)` of the column `m
 
 * `casterWeight π s m`: that weight, for any quartet tree `s`, written without choosing an order of
   its four species (`casterWeight_quartetTree`);
-* `casterScore π M S` (`caster:quartet-sum`): CASTER's objective on the alignment `M` with `L`
+* `casterScore π M S` (`sec-caster:quartet-sum`): CASTER's objective on the alignment `M` with `L`
   columns, `quartetSupport` of the weights summed over the columns; `casterScore_eq_sum_quartets`:
   it is CASTER's Eq. 1, a sum over the quartets of sums over the sites;
-* `caster_tendsto_optimal` (`caster:consistent`): with independent, identically distributed units
-  of data (genes, each giving a column), maximizing CASTER's score is a statistically consistent
-  estimator of the species tree as soon as, for one unit, each quartet tree of the species tree has
-  a strictly larger expected weight than its alternatives. That is what the proof of CASTER's
-  Theorem 1 shows of the multispecies coalescent ("for a quartet, the expected weight of the
-  topology matching S is greater than the alternatives in expectation for every gene"); on one gene
-  tree it is `External.Zhang2025.f84_expected_lt`.
+* `caster_tendsto_optimal` (`sec-caster:consistent`): with independent, identically distributed
+  units of data (genes, each giving a column), maximizing CASTER's score is a statistically
+  consistent estimator of the species tree as soon as, for one unit, each quartet tree of the
+  species tree has a strictly larger expected weight than its alternatives. That is what the proof
+  of CASTER's Theorem 1 shows of the multispecies coalescent ("for a quartet, the expected weight of
+  the topology matching S is greater than the alternatives in expectation for every gene"); on one
+  gene tree it is `External.Zhang2025.f84_expected_lt`.
 -/
 
 @[expose] public noncomputable section
@@ -99,14 +99,14 @@ theorem casterWeight_quartetTree (π : Base → ℝ) {a b c d : X}
   unfold siteWeight
   ring
 
-/-- **CASTER's objective** (`caster:quartet-sum`): the score of `S` on the alignment `M` with `L`
-columns, the total, over the quartet trees that `S` displays, of their weights summed over the
+/-- **CASTER's objective** (`sec-caster:quartet-sum`): the score of `S` on the alignment `M` with
+`L` columns, the total, over the quartet trees that `S` displays, of their weights summed over the
 columns. -/
 def casterScore (π : Base → ℝ) {L : ℕ} (M : Fin L → X → Base) (S : Finset (Finset X)) : ℝ :=
   quartetSupport (fun s => ∑ j, casterWeight π s (M j)) S
 
-/-- **CASTER's Eq. 1** (`caster:quartet-sum`): its score is a sum, over the quartets, of a sum over
-the sites. -/
+/-- **CASTER's Eq. 1** (`sec-caster:quartet-sum`): its score is a sum, over the quartets, of a sum
+over the sites. -/
 theorem casterScore_eq_sum_quartets (π : Base → ℝ) {L : ℕ} (M : Fin L → X → Base)
     (S : Finset (Finset X)) :
     casterScore π M S = ∑ q ∈ univ.filter (fun q : Finset X => #q = 4),
@@ -114,7 +114,7 @@ theorem casterScore_eq_sum_quartets (π : Base → ℝ) {L : ℕ} (M : Fin L →
   quartetSupport_eq_sum_quartets _ S
 
 /-- **CASTER is consistent once each unit favours the species tree in expectation**
-(`caster:consistent`). Let the units of data give independent, identically distributed columns
+(`sec-caster:consistent`). Let the units of data give independent, identically distributed columns
 `M j`, under which each quartet tree of the binary species tree `S` has a strictly larger expected
 weight than its alternatives. Then, with probability tending to one, `S` is the only binary tree of
 largest CASTER score on the first `k` columns. -/

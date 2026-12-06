@@ -42,7 +42,9 @@ from pathlib import Path
 DOCS = ['README.md', 'docs/Aster/REPORT.md', 'docs/Aster/CREDITS.md',
         'Aster/Basic/README.md', 'Aster/External/README.md',
         'Aster/External/Mirarab2014/README.md', 'Aster/External/SolisLemus2016/README.md',
-        'Aster/External/Zhang2025/README.md']
+        'Aster/External/Zhang2025/README.md', 'Aster/External/ZhangMirarab2022b/README.md',
+        'Aster/External/ZhangEtAl2020/README.md', 'Aster/External/ZhangEtAl2018/README.md',
+        'Aster/External/MirarabWarnow2015/README.md', 'Aster/External/RabieeEtAl2019/README.md']
 # Namespaces in which the documents name declarations without their prefix, most specific last:
 # the paper's library, then its Challenge.
 NAMESPACES = ['Aster', 'AsterChallenge']
@@ -91,6 +93,11 @@ LIBRARIES = {
     'PhyloNetwork': 'https://github.com/formal-phylogenetics/lean4-phylo-network/blob/',
     'Astral': 'https://github.com/formal-phylogenetics/lean4-astral/blob/',
     'Allman2011': 'https://github.com/formal-phylogenetics/lean4-allman2011/blob/',
+    'Wastral': 'https://github.com/formal-phylogenetics/lean4-wastral/blob/',
+    'AstralII': 'https://github.com/formal-phylogenetics/lean4-astral-ii/blob/',
+    'AstralIII': 'https://github.com/formal-phylogenetics/lean4-astral-iii/blob/',
+    'AstralPro': 'https://github.com/formal-phylogenetics/lean4-astral-pro/blob/',
+    'AstralMulti': 'https://github.com/formal-phylogenetics/lean4-astral-multi/blob/',
 }
 # ---------------------------------------------------------------------------------------------
 

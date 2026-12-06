@@ -27,7 +27,8 @@ only at the lumped letters of the two sites of a pair: for species `x`, `y` and 
   `(2pq - D₂(a, b))(2pq - D₁(c, d)) + (2pq - D₁(a, b))(2pq - D₂(c, d))`, with `q = 1 - p`. These
   are the weights of ASTER's implementation, `src/sequence-pair.hpp`, function `quadPos`
   (repository chaoszhang/ASTER, branch master, pushed 2026-06-25), with one individual per species
-  and `pq = p(1 - p)`;
+  and `pq = p(1 - p)`. They differ from the weights of CASTER's fig. S2A and supplementary table by
+  terms whose expectation is the same for the three topologies;
 * `pair_expected_true`, `pair_expected_alt`, `pair_expected_lt` (`caster:pair:gene`): for two
   independent sites on the gene tree `ab|cd`, the expected weight of `ab|cd` is
   `8 p² q² e^{-r(ℓ_a + ℓ_b + ℓ_c + ℓ_d)}`, and those of `ac|bd` and `ad|bc` are

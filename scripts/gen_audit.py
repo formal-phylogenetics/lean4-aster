@@ -2,9 +2,15 @@
 """Generate scripts/Audit.lean from its template, with one `import all` line per module.
 
 The modules are those of this repository (`Aster/` and the Solution in `palomar/`) and of the
-libraries it requires (Phylogenetics, PhyloSpeciesTree, PhyloNetwork, Astral, Allman2011, and
-Complexity through Astral), whose proofs the audit must see too: the module system hides them from a plain `import`. Each library is where
+libraries it requires (Phylogenetics, PhyloSpeciesTree, PhyloNetwork, Astral, Allman2011, Wastral,
+AstralII, AstralIII, AstralPro, AstralMulti, and Complexity through Astral), whose proofs the audit
+must see too: the module system hides them from a plain `import`. Each library is where
 `lake-manifest.json` puts it: `.lake/packages/<name>`, or its `dir` for a path dependency.
+
+Lean cannot import two declarations of one name. Wastral and AstralIII both restate lean4-astral's
+NP-hardness of MQSST as `External.Mirarab2014.mqsst_npHard`, so the audit leaves out the modules of
+Wastral that hold and use it (`SKIP`). No module of this repository imports them, and lean4-wastral's
+own audit covers them.
 
 Run from the repository root: python3 scripts/gen_audit.py [--check]
 """
@@ -18,7 +24,10 @@ OWN = 'Aster'
 SOLUTIONS = ['Aster.Solution']
 REQUIRED = {'Phylogenetics': 'Phylogenetics', 'PhyloSpeciesTree': 'PhyloSpeciesTree',
             'PhyloNetwork': 'PhyloNetwork', 'Astral': 'Astral', 'Allman2011': 'Allman2011',
+            'Wastral': 'Wastral', 'AstralII': 'AstralII', 'AstralIII': 'AstralIII',
+            'AstralPro': 'AstralPro', 'AstralMulti': 'AstralMulti',
             'Complexity': 'Complexity'}   # Lake package -> module root
+SKIP = {'Wastral.External.Mirarab2014.NPHard', 'Wastral.Algorithm.Hardness'}
 
 
 def package_dir(name):
@@ -37,7 +46,7 @@ def modules(base, root):
 def main():
     mods = modules(ROOT, OWN) + SOLUTIONS
     for package, root in REQUIRED.items():
-        mods += modules(package_dir(package), root)
+        mods += [m for m in modules(package_dir(package), root) if m not in SKIP]
     text = TEMPLATE.replace('-- IMPORTS --', '\n'.join(f'import all {m}' for m in mods))
     path = ROOT / 'scripts' / 'Audit.lean'
     if '--check' in sys.argv[1:]:

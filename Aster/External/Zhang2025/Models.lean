@@ -14,9 +14,9 @@ into two letters. Specifically, LM1 pairs the pyrimidine (Y) and purine (R) and 
 of TN93 with one more parameter. The four-parameter model F81 and three-parameter K81 are special
 cases of all three LM models."
 
-ASTER (Zhang, Nielsen, Mirarab 2025, Section "CASTER", `caster:pair`, `caster:general`): "The
-CASTER-site method uses site patterns, assumes the F84 model ... CASTER-pair models patterns across
-pairs of sites but assumes one of three 6-parameter 'lumpable' sub-models of GTR (one is a
+ASTER (Zhang, Nielsen, Mirarab 2025, Section "CASTER", `sec-caster:pair`, `sec-caster:general`):
+"The CASTER-site method uses site patterns, assumes the F84 model ... CASTER-pair models patterns
+across pairs of sites but assumes one of three 6-parameter 'lumpable' sub-models of GTR (one is a
 generalization of TN93). While CASTER-pair allows a more general model ...".
 
 A model is given by its rates of substitution `Q x y` from `x` to `y ≠ x`; the rate of staying makes
@@ -26,8 +26,8 @@ is the `R/Y` lumping, and its text does not say which of the other two is LM2.
 
 * `IsGTR`, `IsTN93`, `IsF84`, `IsF81`, `IsK81`, `IsJC69`: the models;
 * `IsLumpable`, `IsLM`: strong lumpability for a lumping, and the LM models;
-* `isLM_RY_of_isTN93`, `exists_isLM_RY_not_isTN93` (`caster:pair`): LM1 contains TN93, strictly;
-* `isTN93_of_isF84`, `isLM_RY_of_isF84` (`caster:general`): F84 is a TN93 model, hence an LM1
+* `isLM_RY_of_isTN93`, `exists_isLM_RY_not_isTN93` (`sec-caster:pair`): LM1 contains TN93, strictly;
+* `isTN93_of_isF84`, `isLM_RY_of_isF84` (`sec-caster:general`): F84 is a TN93 model, hence an LM1
   model: the substitution models of CASTER-pair include that of CASTER-site;
 * `isLM_of_isF81`, `isLM_of_isK81`: F81 and K81 are LM models for each of the three lumpings;
 * `isF84_of_isJC69`: JC69 is an F84 model;
@@ -129,7 +129,7 @@ private theorem isLumpable_of_isK81 {Q : Base → Base → ℝ} (h : IsK81 Q) (L
   simp only [sum_filter, sum_base_four]
   cases L <;> cases x <;> cases y <;> simp [Lumping.side, IsPurine, hQ, k81Kind] at hxy ⊢ <;> ring
 
-/-- **LM1 contains TN93** (`caster:pair`: "one is a generalization of TN93"). -/
+/-- **LM1 contains TN93** (`sec-caster:pair`: "one is a generalization of TN93"). -/
 theorem isLM_RY_of_isTN93 {Q : Base → Base → ℝ} (h : IsTN93 Q) : IsLM .RY Q := by
   obtain ⟨π, αR, αY, β, hαR, hαY, hβ, hpos, hπ, hQ⟩ := h
   refine ⟨⟨fun x y => (if x.IsPurine = y.IsPurine then (if x.IsPurine then αR else αY) else β), π,
@@ -162,8 +162,8 @@ theorem isTN93_of_isF84 {Q : Base → Base → ℝ} (h : IsF84 Q) : IsTN93 Q := 
   rw [hQ x y hxy]
   cases x <;> cases y <;> simp [IsPurine, withinClass, classFreq] at hxy ⊢ <;> ring
 
-/-- **The model of CASTER-pair includes that of CASTER-site** (`caster:general`): every F84 model is
-an LM1 model. -/
+/-- **The model of CASTER-pair includes that of CASTER-site** (`sec-caster:general`): every F84
+model is an LM1 model. -/
 theorem isLM_RY_of_isF84 {Q : Base → Base → ℝ} (h : IsF84 Q) : IsLM .RY Q :=
   isLM_RY_of_isTN93 (isTN93_of_isF84 h)
 

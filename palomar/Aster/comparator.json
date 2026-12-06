@@ -11,6 +11,8 @@
     "AsterChallenge.exists_isInitialTree",
     "AsterChallenge.exists_aster_run",
     "AsterChallenge.eq_of_dominates_of_initial",
+    "AsterChallenge.isAsterOutput_eq_of_dominates",
+    "AsterChallenge.tendsto_aster_output",
     "AsterChallenge.score_self"
   ],
   "definition_names": [],

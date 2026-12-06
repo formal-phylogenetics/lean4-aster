@@ -381,6 +381,23 @@ theorem eq_of_dominates_of_initial {w : QuartetTree X → ℝ} {S : Finset (Fins
     (hR : IsTripTraceback w (initialTripartitions 𝒮) univ R) : unroot R = S := by
   sorry
 
+/-- **Under dominance the search returns the dominant tree** (`aster:dp`). If the quartet trees of
+the binary tree `S` dominate, every output of the ASTER search, whatever its choices (the orders of
+placement, the moves, the number of initial trees, the ties of the dynamic program), is `S`. -/
+theorem isAsterOutput_eq_of_dominates {w : QuartetTree X → ℝ} {S : Finset (Finset X)}
+    (hS : IsBinaryTree S) (hm : Dominates w S) {T : Finset (Finset X)} (hT : IsAsterOutput w T) :
+    T = S := by
+  sorry
+
+/-- **The ASTER search is consistent for a score consistent for each quartet**
+(`intro:consistent-sum`, `aster:dp`). With probability tending to one, the binary species tree `S`
+is an output of the search on the weights after `k` units, and the only one. -/
+theorem tendsto_aster_output {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    [IsProbabilityMeasure P] {W : ℕ → Ω → QuartetTree X → ℝ} {S : Finset (Finset X)}
+    (hS : IsBinaryTree S) (h : IsQuartetConsistent P W S) :
+    Tendsto (fun k => P {ω | ∀ T, IsAsterOutput (W k ω) T ↔ T = S}) atTop (𝓝 1) := by
+  sorry
+
 /-- **Compared theorem.** On `k` copies of one binary gene tree, that tree has ASTRAL score
 `k · C(n, 4)`: it displays the quartet tree of each gene tree on each quartet. -/
 theorem score_self {T : Finset (Finset X)} (hT : IsBinaryTree T) (k : ℕ) :

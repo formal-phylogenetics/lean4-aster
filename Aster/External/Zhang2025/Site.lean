@@ -7,7 +7,8 @@ public import Mathlib.Algebra.BigOperators.Fin
 # CASTER-site on one quartet gene tree
 
 C. Zhang, R. Nielsen, S. Mirarab, *CASTER: Direct species tree inference from whole-genome
-alignments*, Science 387 (2025) eadk9688, Materials and methods, Theorem 1 and Fig. 1, C and D.
+alignments*, Science 387 (2025) eadk9688, Materials and methods, Theorem 1 and Fig. 1, C and D, and
+its supplementary material, Proposition 2.
 CASTER scores a quartet topology by summing over the sites of an alignment a weight of the site
 pattern `(x_a, x_b, x_c, x_d)`. Its proof of Theorem 1 shows that "for a quartet, the expected
 weight of the topology matching `S` is greater than the alternatives in expectation for every gene":
@@ -28,14 +29,15 @@ from the equilibrium distribution.
 * `siteWeight π`: the weights of CASTER-site for the topology `ab|cd`, as ASTER implements them:
   `φ_R(x_a, x_b) φ_Y(x_c, x_d) + φ_Y(x_a, x_b) φ_R(x_c, x_d)`, with `φ_R(x, y) = 2 π_A π_G` for two
   equal purines, `-(π_A² + π_G²)` for two distinct purines and `0` otherwise, and `φ_Y` the same for
-  pyrimidines. These are the weights of Fig. 1D with the weights of the columns `R₁R₂Y₁Y₁` and
-  `R₁R₁Y₁Y₂` (and their mirror images) exchanged;
+  pyrimidines. These are the weights of the supplement's counting formula and proof (Eqs. S9 and
+  S31); Fig. 1D and the supplementary table (p. S5) print the weights of the columns `R₁R₂Y₁Y₁`
+  and `R₁R₁Y₁Y₂` (and their mirror images) exchanged;
 * `f84_expected_true`, `f84_expected_alt` (`caster:site:gene`): the expected weight of `ab|cd` is
   `8 π_A π_G π_C π_T Π_R Π_Y e^{-(1+κ)(ℓ_a + ℓ_b + ℓ_c + ℓ_d)} (1 - e^{-ℓ_e})`, and those of
   `ac|bd` and `ad|bc` are `0`; so `ab|cd` has the largest expected weight when `ℓ_e > 0`;
-* `printedSiteWeight`, `printed_not_consistent`: with the weights of Fig. 1D as printed, the
-  topology of the gene tree can have a smaller expected weight than an alternative, already under
-  F81 (`κ = 0`) and without incomplete lineage sorting;
+* `printedSiteWeight`, `printed_not_consistent`: with the weights of Fig. 1D and of the
+  supplementary table as printed, the topology of the gene tree can have a smaller expected weight
+  than an alternative, already under F81 (`κ = 0`) and without incomplete lineage sorting;
 * `jc69`, `jcWeight`, `jc69_expected_gap` (`caster:site:gene`, JC69,
   Fig. 1C): under JC69 the expected weight of `ab|cd` exceeds those of the alternatives, which are
   equal, by `(3/4) e^{-(ℓ_a + ℓ_b + ℓ_c + ℓ_d)} (1 - e^{-ℓ_e})`.
@@ -119,10 +121,11 @@ def phiY (x y : Base) : ℝ :=
 def siteWeight (xa xb xc xd : Base) : ℝ :=
   phiR π xa xb * phiY π xc xd + phiY π xa xb * phiR π xc xd
 
-/-- **The weights of Fig. 1D, as printed.** Two purines on one side of `ab|cd` and two pyrimidines
-on the other: `4 π_A π_G π_C π_T` when both pairs are equal, `-2 π_A π_G (π_C² + π_T²)` when the
-purines differ and the pyrimidines are equal, `-2 π_C π_T (π_A² + π_G²)` when the purines are equal
-and the pyrimidines differ, `(π_A² + π_G²)(π_C² + π_T²)` when both differ; `0` otherwise. -/
+/-- **The weights of Fig. 1D and of the supplementary table (p. S5), as printed.** Two purines on
+one side of `ab|cd` and two pyrimidines on the other: `4 π_A π_G π_C π_T` when both pairs are
+equal, `-2 π_A π_G (π_C² + π_T²)` when the purines differ and the pyrimidines are equal,
+`-2 π_C π_T (π_A² + π_G²)` when the purines are equal and the pyrimidines differ,
+`(π_A² + π_G²)(π_C² + π_T²)` when both differ; `0` otherwise. -/
 def printedSiteWeight (xa xb xc xd : Base) : ℝ :=
   let f : Base → Base → Base → Base → ℝ := fun r₁ r₂ y₁ y₂ =>
     if r₁.IsPurine ∧ r₂.IsPurine ∧ ¬ y₁.IsPurine ∧ ¬ y₂.IsPurine then
@@ -438,9 +441,10 @@ private theorem printedSiteWeight_eq :
   cases xa.IsPurine <;> cases xb.IsPurine <;> cases xc.IsPurine <;> cases xd.IsPurine <;>
     simp <;> split_ifs <;> ring
 
-/-- **The weights of Fig. 1D as printed are not consistent.** With base frequencies
-`(π_A, π_C, π_G, π_T) = (2/5, 1/5, 1/10, 3/10)`, under F81 (`κ = 0`), on a gene tree `ab|cd` with
-positive branch lengths, the expected printed weight of `ab|cd` is smaller than that of `ac|bd`. -/
+/-- **The weights of Fig. 1D and of the supplementary table, as printed, are not consistent.**
+With base frequencies `(π_A, π_C, π_G, π_T) = (2/5, 1/5, 1/10, 3/10)`, under F81 (`κ = 0`), on a
+gene tree `ab|cd` with positive branch lengths, the expected printed weight of `ab|cd` is smaller
+than that of `ac|bd`. -/
 theorem printed_not_consistent :
     ∃ (π : Base → ℝ) (ℓa ℓb ℓc ℓd ℓe : ℝ), (∀ x, 0 < π x) ∧ ∑ x, π x = 1 ∧ 0 < ℓa ∧ 0 < ℓb ∧
       0 < ℓc ∧ 0 < ℓd ∧ 0 < ℓe ∧

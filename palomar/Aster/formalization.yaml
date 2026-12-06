@@ -16,11 +16,18 @@ project:
     consistent estimator, and weights summed over independent units with an expected gap are
     consistent for each quartet; the guarantees of the search (the dynamic program returns a tree
     optimal among those drawing their tripartitions from the initial trees, placement and NNI moves
-    keep trees binary, the moves stop, the search runs from any given order of the species); ASTRAL's
-    and CASTER's scores in the framework; the four-taxon theorem of the multispecies coalescent and
-    its failure under gene flow (Solís-Lemus, Yang, Ané 2016, at their parameters); CASTER's
-    substitution models and the expected site and pair weights on one gene tree under F84, JC69 and
-    the lumpable models, with a counterexample to the F84 weights as printed in CASTER's Fig. 1D.
+    keep trees binary, the moves stop, the search runs from any given order of the species); the
+    scores of ASTRAL, of wASTRAL's support and length weightings, of ASTRAL-Pro and of CASTER in the
+    framework; that the search returns the species tree when its quartet trees dominate, whatever
+    its choices, and so is consistent for every score consistent for each quartet; what the paper
+    restates from wASTRAL (placement, cost linear in the number of genes,
+    divide-and-conquer, consistency), ASTRAL-II (polytomies), ASTRAL-III (running time), ASTRAL-Pro
+    (its score as ASTER's objective, consistency under duplication and loss, agreement with ASTRAL on
+    single-copy gene trees) and ASTRAL-multi (consistency), from the formalizations of those papers;
+    the four-taxon theorem of the multispecies coalescent and its failure under gene flow
+    (Solís-Lemus, Yang, Ané 2016, at their parameters); CASTER's substitution models and the expected
+    site and pair weights on one gene tree under F84, JC69 and the lumpable models, with a
+    counterexample to the F84 weights as printed in CASTER's Fig. 1D and supplementary table.
   authors:
     - "The-Anh Vu-Le"
   license: "Apache-2.0"
@@ -73,6 +80,52 @@ sources:
     relationship: "background"
     note: "The substitution models and the expected site and pair weights on one gene tree (the step of Theorem 1 without deep coalescence), with the weights of ASTER's implementation. Stated and proved in Aster/External/Zhang2025. The average over the multispecies coalescent is not formalized."
 
+  - title: "Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees"
+    authors:
+      - "Chao Zhang"
+      - "Siavash Mirarab"
+    type: "article"
+    location: "Molecular Biology and Evolution 39(12) (2022) msac215, https://doi.org/10.1093/molbev/msac215"
+    relationship: "background"
+    note: "wASTRAL: the consistency of its weighted scores, and the placement, cost and divide-and-conquer of the search that ASTER uses. Restated in Aster/External/ZhangMirarab2022b and proved from lean4-wastral."
+  - title: "ASTRAL-Pro: Quartet-Based Species-Tree Inference despite Paralogy"
+    authors:
+      - "Chao Zhang"
+      - "Celine Scornavacca"
+      - "Erin K. Molloy"
+      - "Siavash Mirarab"
+    type: "article"
+    location: "Molecular Biology and Evolution 37(11) (2020) 3292-3307, https://doi.org/10.1093/molbev/msaa139"
+    relationship: "background"
+    note: "ASTRAL-Pro's score, its consistency under gene duplication and loss, and its agreement with ASTRAL on single-copy gene trees. Restated in Aster/External/ZhangEtAl2020 and proved from lean4-astral-pro."
+  - title: "ASTRAL-III: polynomial time species tree reconstruction from partially resolved gene trees"
+    authors:
+      - "Chao Zhang"
+      - "Maryam Rabiee"
+      - "Erfan Sayyari"
+      - "Siavash Mirarab"
+    type: "article"
+    location: "BMC Bioinformatics 19(Suppl 6) (2018) 153, https://doi.org/10.1186/s12859-018-2129-y"
+    relationship: "background"
+    note: "ASTRAL-III's running time. Restated in Aster/External/ZhangEtAl2018 and proved from lean4-astral-iii."
+  - title: "ASTRAL-II: coalescent-based species tree estimation with many hundreds of taxa and thousands of genes"
+    authors:
+      - "Siavash Mirarab"
+      - "Tandy Warnow"
+    type: "article"
+    location: "Bioinformatics 31(12) (2015) i44-i52, https://doi.org/10.1093/bioinformatics/btv234"
+    relationship: "background"
+    note: "The score of gene trees with polytomies. Restated in Aster/External/MirarabWarnow2015 and proved from lean4-astral-ii."
+  - title: "Multi-allele species reconstruction using ASTRAL"
+    authors:
+      - "Maryam Rabiee"
+      - "Erfan Sayyari"
+      - "Siavash Mirarab"
+    type: "article"
+    location: "Molecular Phylogenetics and Evolution 130 (2019) 286-296, https://doi.org/10.1016/j.ympev.2018.10.033"
+    relationship: "background"
+    note: "Consistency with several individuals per species. Restated in Aster/External/RabieeEtAl2019 and proved from lean4-astral-multi."
+
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
     relationship: "dependency"
@@ -87,16 +140,34 @@ related_formalizations:
     relationship: "dependency"
     note: "Concordance factors of networks along chains, for the network of Solís-Lemus, Yang and Ané 2016."
 
+  - id: "https://github.com/formal-phylogenetics/lean4-wastral"
+    relationship: "dependency"
+    note: "The formalization of wASTRAL (Zhang, Mirarab 2022), whose theorems prove the results of wASTRAL that the paper restates."
+  - id: "https://github.com/formal-phylogenetics/lean4-astral-pro"
+    relationship: "dependency"
+    note: "The formalization of ASTRAL-Pro (Zhang et al. 2020), whose theorems prove the results of ASTRAL-Pro that the paper restates."
+  - id: "https://github.com/formal-phylogenetics/lean4-astral-iii"
+    relationship: "dependency"
+    note: "The formalization of ASTRAL-III (Zhang et al. 2018), for its running time."
+  - id: "https://github.com/formal-phylogenetics/lean4-astral-ii"
+    relationship: "dependency"
+    note: "The formalization of ASTRAL-II (Mirarab, Warnow 2015), for the score of gene trees with polytomies and the weights of tripartitions."
+  - id: "https://github.com/formal-phylogenetics/lean4-astral-multi"
+    relationship: "dependency"
+    note: "The formalization of ASTRAL-multi (Rabiee, Sayyari, Mirarab 2019), for its consistency with several individuals per species."
+
 status:
   scope: >-
     The paper states its mathematics without proofs. Formalized and proved: the framework that
     connects the tools, the guarantees of the ASTER search as a specification over all its choices,
-    ASTRAL's and CASTER's scores in the framework, the four-taxon theorem and its failure under
-    gene flow, CASTER's models and its weights on one gene tree. Not formalized yet: the results of
-    wASTRAL, ASTRAL-Pro, ASTRAL-Pro 2, ASTRAL-III and ASTRAL-multi that the paper restates (left to
-    the repositories of the collection that formalize those papers), and the average over the
-    multispecies coalescent in CASTER's Theorem 1, which needs the coalescent with branch lengths.
-    Timings, recommendations and software features are not formalized.
+    the scores of ASTRAL, wASTRAL, ASTRAL-Pro and CASTER in the framework, what the paper restates
+    from wASTRAL, ASTRAL-II, ASTRAL-III, ASTRAL-Pro and ASTRAL-multi (from the repositories that
+    formalize them), the four-taxon theorem and its failure under gene flow, CASTER's models and
+    its weights on one gene tree. Not formalized yet: what ASTRAL-Pro 2 adds, and the average over
+    the multispecies coalescent in CASTER's Theorem 1 (its supplement's Proposition 1), both left to
+    the formalizations of those papers in the collection, in progress. wASTRAL's default weighting
+    is only conjectured consistent in its source. Timings, recommendations and software features
+    are not formalized.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -108,7 +179,7 @@ automation:
       framework: "Claude Code 2.1.337 (VS Code extension, Claude Agent SDK)"
       tool_setup: "The formalize-math-paper skill, version 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and sub-agents that read the sources, proved one module each, wrote the Challenge's bridge and searched the literature."
       cost:
-        wall_time: "1.66 hours elapsed (2026-12-05 22:55 to 2026-12-06 00:35 UTC-6) to the audited formalization; 3.8 hours of sub-agent working time (16 sub-agents, at most 5 at once); tokens: 1.73 M output, 4.40 M input, 290 M cache reads"
+        wall_time: "2.46 hours elapsed in two rounds: 1.66 hours (2026-12-05 22:55 to 2026-12-06 00:35 UTC-6) and 0.80 hours (2026-12-06 08:41 to 09:29 UTC-6); 5.0 hours of sub-agent working time (22 sub-agents, at most 5 at once); tokens: 2.43 M output, 6.44 M input, 425 M cache reads"
 
 fidelity:
   divergences: >-
@@ -119,16 +190,19 @@ fidelity:
     alternative with probability tending to one; the ASTER search is a specification over all its
     choices (order of placement, number of initial trees, NNI moves made, ties of the dynamic
     program), and the root of the dynamic program's rooted trees is unconstrained; CASTER's weights
-    are those of ASTER's implementation, since the F84 weights printed in CASTER's Fig. 1D are not
-    consistent (C1, with a counterexample); branch lengths count the expected redraws of a base, so
-    that rate heterogeneity changes only the lengths. The consistency claims are about a binary
+    are those of ASTER's implementation and of CASTER's proof, since the F84 weights printed in
+    CASTER's Fig. 1D and supplementary table fail its step on one gene tree (C1, with a
+    counterexample); branch
+    lengths count the expected redraws of a base, so that on one gene tree rate heterogeneity
+    changes only the lengths. The consistency claims are about a binary
     species tree.
 
 review:
   status: "agent-reviewed"
   reviewers:
     - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06: every statement of record and of the library against the paper and the cited sources, the findings against the sources' text, and the README's and the report's claims about what is proved"
-    - "Claude Opus 5.5 (claude-opus-5-5), the main session, 2026-12-05 and 2026-12-06: the findings against the sources' text (the quotes behind E1 to E3, CASTER's Fig. 1D read and the counterexample recomputed, the numbers of C2), and a sample of the literature's citations"
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06: the statements restated from wASTRAL, ASTRAL-II, ASTRAL-III, ASTRAL-Pro and ASTRAL-multi against those repositories' theorems and the paper's sentences, and finding C1 against CASTER's supplementary material"
+    - "Claude Opus 5.5 (claude-opus-5-5), the main session, 2026-12-05 and 2026-12-06: the findings against the sources' text (the quotes behind E1 to E3, CASTER's Fig. 1D read and the counterexample recomputed, the pages of CASTER's supplementary material behind C1, the numbers of C2), and a sample of the literature's citations"
   notes: "No human has reviewed the formalization. An AI agent that did not write it reviewed the statements and the findings against the sources. The Challenge is compared to the Solution by Comparator."
 
 alignment:
@@ -179,6 +253,16 @@ alignment:
       module: "Aster.Challenge"
       status: "proved"
       note: "If the quartet trees of a binary tree dominate and it is one of the initial trees, the dynamic program returns it."
+    - source: "Section ASTER: the search under dominance"
+      lean: "AsterChallenge.isAsterOutput_eq_of_dominates"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "If the quartet trees of a binary tree dominate, every output of the ASTER search, whatever its orders of placement, moves, number of initial trees and ties, is that tree. The argument of wASTRAL's Theorem 4 for the placement step, from lean4-wastral."
+    - source: "Introduction and Section ASTER: the search is consistent"
+      lean: "AsterChallenge.tendsto_aster_output"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "For a score consistent for each quartet, with probability tending to one the species tree is an output of the ASTER search, and the only one."
     - source: "ASTRAL's score on identical gene trees"
       lean: "AsterChallenge.score_self"
       module: "Aster.Challenge"

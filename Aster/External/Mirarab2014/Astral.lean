@@ -2,6 +2,7 @@ module
 
 public import Astral.Approach.Theorem2
 public import Astral.Approach.Weights
+public import AstralII.External.Mirarab2014.Tripartitions
 
 /-!
 # ASTRAL (Mirarab et al. 2014): the results that ASTER restates
@@ -20,7 +21,10 @@ repository requires; each statement below is proved from its theorem there.
 * `thm2_exact`, `thm2_default` (`astral:thm2`): ASTRAL, run exactly or in default mode, is a
   statistically consistent estimator of the unrooted species tree;
 * `supp_W` (`astral:supp:W`): the weight of a tripartition, from the nodes of the gene trees,
-  without listing quartets.
+  without listing quartets. lean4-astral-ii, which this repository requires, states it under this
+  name, in the same form, from lean4-astral's theorem
+  (`AstralII.External.Mirarab2014.Tripartitions`): it is used from there, and imported with this
+  module.
 -/
 
 @[expose] public noncomputable section
@@ -73,16 +77,5 @@ theorem thm2_default {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*} [Meas
     Tendsto (fun k => P {ω | Astral.Returns (Astral.geneTrees G k ω)
       (Astral.defaultBipartitions (Astral.geneTrees G k ω)) (unroot σ.clusters)}) atTop (𝓝 1) :=
   Astral.theorem2_default hσ hG
-
-/-- **The weight of a tripartition, from the nodes of the gene trees** (`astral:supp:W`, Mirarab et
-al. 2014, Supplement, Section 1). For binary gene trees and pairwise disjoint sets `A₁, A₂, A₃` of
-species, the total weight of the quartet trees associated with `(A₁|A₂|A₃)`, each counted by the
-gene trees that display it, is the sum over the nodes `M` of the gene trees of `QI(N, M)`, a
-polynomial in the sizes of the intersections of the parts. `Astral.supp_W`. -/
-theorem supp_W {k : ℕ} (𝒯 : Fin k → Finset (Finset X)) (h𝒯 : ∀ i, IsBinaryTree (𝒯 i))
-    {A₁ A₂ A₃ : Finset X} (h₁₂ : Disjoint A₁ A₂) (h₁₃ : Disjoint A₁ A₃) (h₂₃ : Disjoint A₂ A₃) :
-    tripartitionWeight (Astral.geneWeight 𝒯) A₁ A₂ A₃ =
-      ∑ i, ∑ P ∈ Astral.vertices (𝒯 i), (Astral.qiNode A₁ A₂ A₃ P : ℝ) :=
-  Astral.supp_W 𝒯 h𝒯 h₁₂ h₁₃ h₂₃
 
 end External.Mirarab2014

@@ -11,11 +11,12 @@ How this formalization was made, from the run log and the session transcripts.
 - Procedure: the skill formalize-math-paper, version 4.8.1
   (<https://github.com/vltanh/formalize-math-paper>), with the conventions of the collection rooted
   at lean4-phylogenetics.
-- Review: no person has reviewed the proofs yet. A sub-agent that did not write the formalization
-  reviewed every statement and finding against the sources; the main agent rechecked against the
-  sources the findings of the agents that read them (the quotes behind E1 to E3, CASTER's Fig. 1D,
-  which it read, with its counterexample recomputed, the numbers of C2, and a sample of the
-  citations of the literature section).
+- Review: no person has reviewed the proofs yet. Sub-agents that did not write the formalization
+  reviewed every statement and finding against the sources, once in each round; the main agent
+  rechecked against the sources the findings of the agents that read them (the quotes behind E1 to
+  E3, CASTER's Fig. 1D, which it read, with its counterexample recomputed, the pages of CASTER's
+  supplementary material behind C1, the numbers of C2, and a sample of the citations of the
+  literature section).
 
 ## First formalization (2026-12-05)
 
@@ -50,3 +51,36 @@ commit that completes the report (2026-12-06 00:35 CST):
 The figures leave out the work of the other sessions of the ASTRAL family, whose repositories this
 one requires or will require, and the work of the sessions that wrote lean4-astral,
 lean4-allman2011 and lean4-phylogenetics.
+
+## Second round (2026-12-06)
+
+The maintainer approved publishing the repository and two open questions found during the first
+round, and pointed to the formalization of CASTER in progress in the collection for CASTER's
+Theorem 1. Meanwhile the repositories of wASTRAL, ASTRAL-II, ASTRAL-III, ASTRAL-Pro and
+ASTRAL-multi had been published.
+
+How it was made:
+
+- Requirements: those five repositories were added. A comparison of every constant of the
+  packages found three names declared twice: one of this repository's, dropped for lean4-astral-ii's
+  identical statement; one shared by lean4-astral-ii and lean4-astral-multi, which
+  lean4-astral-multi renamed; one shared by lean4-wastral and lean4-astral-iii, in modules that this
+  repository does not import and that its audit leaves out.
+- Proofs: sub-agents stated and proved, from those repositories, the results of wASTRAL, ASTRAL-II,
+  ASTRAL-III, ASTRAL-Pro and ASTRAL-multi that the paper restates, the bridge of ASTRAL-Pro's score
+  to the quartet score, and the theorem that the search returns the dominant tree; the main agent
+  integrated them and added two statements to the Challenge.
+- Audit: a sub-agent read CASTER's supplementary material, now in the collection's library of
+  papers, and the main agent checked the pages it cites; C1 and the account of CASTER's proofs
+  were revised. An independent sub-agent reviewed the new statements and C1, and its points were
+  settled before the round's commit.
+
+Figures, from the transcript of the session, from the maintainer's go (2026-12-06 08:41 CST) to
+09:29 CST:
+
+- elapsed time: 0.80 hours;
+- sub-agents: 6, launched by the main session, at most 4 running at once, 1.2 hours of working
+  time in all;
+- sub-agents: 407 tool calls; tokens 0.49 M output, 1.55 M input, 69 M cache reads;
+- main session: 215 tool calls; tokens 0.21 M output, 0.49 M input, 66 M cache reads;
+- model calls: `claude-opus-5-5`, 214 from the main session and 385 from the sub-agents.
