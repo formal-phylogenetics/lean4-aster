@@ -44,11 +44,12 @@ The paper's main results, with `sorry` proofs, in Mathlib's vocabulary, in the n
   binary tree of largest score. `isQuartetConsistent_of_iid`: weights summed over independent,
   identically distributed units, under which each quartet tree of `S` has a larger expected weight
   than its alternatives, are consistent for each quartet.
-* `aster_search`: an output of the search is a binary tree drawing its tripartitions from the
-  initial trees, optimal among such trees, and at least as good as each initial tree;
-  `exists_isInitialTree`, `exists_isAsterOutput`: the search can run, from any order of the
-  species; `eq_of_dominates_of_initial`: it returns a dominant tree when one of its initial trees is
-  that tree.
+* `aster_search`: the output of a run of the search is a binary tree drawing its tripartitions
+  from the run's initial trees, optimal among such trees, and at least as good as each initial tree;
+  `exists_isInitialTree`: an initial tree is built from any given order of the species;
+  `exists_aster_run`: the search runs for any number of initial trees;
+  `eq_of_dominates_of_initial`: it returns a dominant tree when one of its initial trees is that
+  tree.
 
 Compared theorem: `score_self`: on `k` copies of one binary gene tree, that tree has score
 `k · C(n, 4)`.
@@ -344,25 +345,32 @@ theorem isQuartetConsistent_of_iid {Ω : Type*} [MeasurableSpace Ω] {P : Measur
     IsQuartetConsistent P (fun k ω q => ∑ j ∈ range k, x j ω q) S := by
   sorry
 
-/-- **What the ASTER search returns** (`aster:dp`, with `aster:placement` and `aster:nni`). An output
-of the search is a binary tree drawing its tripartitions from its initial trees, of largest score
-among such trees, and so at least as good as each initial tree. -/
-theorem aster_search {w : QuartetTree X → ℝ} {T : Finset (Finset X)} (h : IsAsterOutput w T) :
-    ∃ (r : ℕ) (𝒮 : Fin r → Finset (Finset X)), 0 < r ∧ (∀ i, IsInitialTree w (𝒮 i)) ∧
-      IsTripOptimal w (initialTripartitions 𝒮) T ∧
-      ∀ i, quartetSupport w (𝒮 i) ≤ quartetSupport w T := by
+/-- **What a run of the ASTER search returns** (`aster:dp`, with `aster:placement` and `aster:nni`).
+For initial trees `𝒮 0, …, 𝒮 (r-1)`, each built by placement and improved by moves, the tree that
+the dynamic program over their tripartitions produces, under any rule for breaking ties, is a binary
+tree drawing its tripartitions from the initial trees, of largest score among such trees, and so at
+least as good as each initial tree. -/
+theorem aster_search {w : QuartetTree X → ℝ} {r : ℕ} {𝒮 : Fin r → Finset (Finset X)}
+    (h𝒮 : ∀ i, IsInitialTree w (𝒮 i)) {R : Finset (Finset X)}
+    (hR : IsTripTraceback w (initialTripartitions 𝒮) univ R) :
+    IsTripOptimal w (initialTripartitions 𝒮) (unroot R) ∧
+      ∀ i, quartetSupport w (𝒮 i) ≤ quartetSupport w (unroot R) := by
   sorry
 
-/-- **Initial trees from any order of the species** (`aster:placement`, `aster:nni`): greedy
-placement in that order, then improving moves until none improves. -/
+/-- **Initial trees from any order of the species** (`aster:placement`, `aster:nni`): for every list
+of all the species, each once, greedy placement in the order of the list builds a tree `R`, and
+improving moves from `R` lead to a tree `T` that no move improves. -/
 theorem exists_isInitialTree {w : QuartetTree X → ℝ} {l : List X} (hnd : l.Nodup)
     (hl : l.toFinset = univ) [Nonempty X] :
-    ∃ T, IsInitialTree w T ∧ IsNNILocalOptimum w T := by
+    ∃ R T, IsGreedyTree w l univ R ∧ IsNNIImprovement w (unroot R) T ∧
+      IsNNILocalOptimum w T := by
   sorry
 
-/-- **The search can run**, for every number `r ≥ 1` of initial trees. -/
-theorem exists_isAsterOutput (w : QuartetTree X → ℝ) [Nonempty X] {r : ℕ} (hr : 0 < r) :
-    ∃ T, IsAsterOutput w T := by
+/-- **The search can run** (`aster:dp`): for every number `r ≥ 1` of initial trees, there are `r`
+initial trees and an output of the dynamic program over their tripartitions. -/
+theorem exists_aster_run (w : QuartetTree X → ℝ) [Nonempty X] {r : ℕ} (hr : 0 < r) :
+    ∃ 𝒮 : Fin r → Finset (Finset X), (∀ i, IsInitialTree w (𝒮 i)) ∧
+      ∃ R, IsTripTraceback w (initialTripartitions 𝒮) univ R := by
   sorry
 
 /-- **The search returns a dominant tree that it meets**: if the quartet trees of the binary tree

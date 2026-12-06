@@ -72,33 +72,44 @@ theorem isQuartetConsistent_of_iid {Ω : Type*} [MeasurableSpace Ω] {P : Measur
     (Aster.isQuartetConsistent_of_iid x hmeas hint hindep hident fun s hs r hr => ?_)
   exact hgap s ((displays_iff S s).2 hs) r ((alternatives_eq s).symm ▸ hr)
 
-/-- **What the ASTER search returns** (`aster:dp`, with `aster:placement` and `aster:nni`). An output
-of the search is a binary tree drawing its tripartitions from its initial trees, of largest score
-among such trees, and so at least as good as each initial tree. -/
-theorem aster_search {w : QuartetTree X → ℝ} {T : Finset (Finset X)} (h : IsAsterOutput w T) :
-    ∃ (r : ℕ) (𝒮 : Fin r → Finset (Finset X)), 0 < r ∧ (∀ i, IsInitialTree w (𝒮 i)) ∧
-      IsTripOptimal w (initialTripartitions 𝒮) T ∧
-      ∀ i, quartetSupport w (𝒮 i) ≤ quartetSupport w T := by
-  obtain ⟨r, 𝒮, hr, hinit, hopt, hle⟩ := ((isAsterOutput_iff w T).1 h).spec
-  refine ⟨r, 𝒮, hr, fun i => (isInitialTree_iff w (𝒮 i)).2 (hinit i), ?_, fun i => ?_⟩
+/-- **What a run of the ASTER search returns** (`aster:dp`, with `aster:placement` and `aster:nni`).
+For initial trees `𝒮 0, …, 𝒮 (r-1)`, each built by placement and improved by moves, the tree that
+the dynamic program over their tripartitions produces, under any rule for breaking ties, is a binary
+tree drawing its tripartitions from the initial trees, of largest score among such trees, and so at
+least as good as each initial tree. -/
+theorem aster_search {w : QuartetTree X → ℝ} {r : ℕ} {𝒮 : Fin r → Finset (Finset X)}
+    (h𝒮 : ∀ i, IsInitialTree w (𝒮 i)) {R : Finset (Finset X)}
+    (hR : IsTripTraceback w (initialTripartitions 𝒮) univ R) :
+    IsTripOptimal w (initialTripartitions 𝒮) (unroot R) ∧
+      ∀ i, quartetSupport w (𝒮 i) ≤ quartetSupport w (unroot R) := by
+  have h := Aster.aster_search (w := w) (fun i => (isInitialTree_iff w (𝒮 i)).1 (h𝒮 i))
+    ((isTripTraceback_iff w _ univ R).1 (by rwa [initialTripartitions_eq] at hR))
+  refine ⟨?_, fun i => ?_⟩
   · rw [isTripOptimal_iff, initialTripartitions_eq]
-    exact hopt
+    exact h.1
   · rw [quartetSupport_eq, quartetSupport_eq]
-    exact hle i
+    exact h.2 i
 
-/-- **Initial trees from any order of the species** (`aster:placement`, `aster:nni`): greedy
-placement in that order, then improving moves until none improves. -/
+/-- **Initial trees from any order of the species** (`aster:placement`, `aster:nni`): for every list
+of all the species, each once, greedy placement in the order of the list builds a tree `R`, and
+improving moves from `R` lead to a tree `T` that no move improves. -/
 theorem exists_isInitialTree {w : QuartetTree X → ℝ} {l : List X} (hnd : l.Nodup)
     (hl : l.toFinset = univ) [Nonempty X] :
-    ∃ T, IsInitialTree w T ∧ IsNNILocalOptimum w T := by
-  obtain ⟨T, hT, hloc⟩ := Aster.exists_isInitialTree (w := w) hnd hl
-  exact ⟨T, (isInitialTree_iff w T).2 hT, (isNNILocalOptimum_iff w T).2 hloc⟩
+    ∃ R T, IsGreedyTree w l univ R ∧ IsNNIImprovement w (unroot R) T ∧
+      IsNNILocalOptimum w T := by
+  obtain ⟨R, T, hR, hT, hloc⟩ := Aster.exists_isInitialTree (w := w) hnd hl
+  exact ⟨R, T, (isGreedyTree_iff w l univ R).2 hR, (isNNIImprovement_iff w _ T).2 hT,
+    (isNNILocalOptimum_iff w T).2 hloc⟩
 
-/-- **The search can run**, for every number `r ≥ 1` of initial trees. -/
-theorem exists_isAsterOutput (w : QuartetTree X → ℝ) [Nonempty X] {r : ℕ} (hr : 0 < r) :
-    ∃ T, IsAsterOutput w T := by
-  obtain ⟨T, hT⟩ := Aster.exists_isAsterOutput w hr
-  exact ⟨T, (isAsterOutput_iff w T).2 hT⟩
+/-- **The search can run** (`aster:dp`): for every number `r ≥ 1` of initial trees, there are `r`
+initial trees and an output of the dynamic program over their tripartitions. -/
+theorem exists_aster_run (w : QuartetTree X → ℝ) [Nonempty X] {r : ℕ} (hr : 0 < r) :
+    ∃ 𝒮 : Fin r → Finset (Finset X), (∀ i, IsInitialTree w (𝒮 i)) ∧
+      ∃ R, IsTripTraceback w (initialTripartitions 𝒮) univ R := by
+  obtain ⟨𝒮, h𝒮, R, hR⟩ := Aster.exists_aster_run w hr
+  refine ⟨𝒮, fun i => (isInitialTree_iff w (𝒮 i)).2 (h𝒮 i), R, ?_⟩
+  rw [initialTripartitions_eq]
+  exact (isTripTraceback_iff w _ univ R).2 hR
 
 /-- **The search returns a dominant tree that it meets**: if the quartet trees of the binary tree
 `S` dominate and one of the initial trees is `S`, the dynamic program returns `S`. -/

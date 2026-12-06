@@ -24,11 +24,11 @@ stop, how to break ties) is left free, and the results hold for all of them.
 * `IsAsterOutput w T`: `T` is produced by the dynamic program over the tripartitions of `r ≥ 1`
   initial trees (`aster:dp`);
 * `IsInitialTree.isBinaryTree`, `exists_isInitialTree`: initial trees are binary trees on all the
-  species, and the search can build one from any order of the species, improved until no move
+  species, and the search builds one from any given order of the species, improved until no move
   improves it;
-* `IsAsterOutput.spec` (`aster:dp`): an output is a binary tree drawing its tripartitions from the
-  initial trees, of largest score among such trees, and so of score at least that of each initial
-  tree; `exists_isAsterOutput`: the search can run;
+* `aster_search` (`aster:dp`): the output of a run is a binary tree drawing its tripartitions from
+  the run's initial trees, of largest score among such trees, and so of score at least that of each
+  initial tree; `exists_aster_run`: for every number of initial trees, the search can run;
 * `IsAsterOutput.eq_of_dominates_of_initial`: when the quartet trees of a binary tree `S` outweigh
   their alternatives and `S` is among the initial trees, the search returns `S`.
 
@@ -63,11 +63,13 @@ theorem IsInitialTree.isBinaryTree {w : QuartetTree X → ℝ} {T : Finset (Fins
   exact himp.isBinaryTree hg.isBinaryTree_unroot
 
 /-- **The initial trees can be built from any order of the species** (`aster:placement`,
-`aster:nni`): for every list of all the species, each once, greedy placement in its order followed
-by improving moves until none improves gives an initial tree that no move improves. -/
+`aster:nni`): for every list of all the species, each once, greedy placement in the order of the
+list builds a tree `R`, and improving moves from `R` lead to a tree `T` that no move improves; `T`
+is an initial tree. -/
 theorem exists_isInitialTree {w : QuartetTree X → ℝ} {l : List X} (hnd : l.Nodup)
     (hl : l.toFinset = univ) [Nonempty X] :
-    ∃ T, IsInitialTree w T ∧ IsNNILocalOptimum w T := by
+    ∃ R T, IsGreedyTree w l univ R ∧ IsNNIImprovement w (unroot R) T ∧
+      IsNNILocalOptimum w T := by
   have hne : l ≠ [] := by
     rintro rfl
     obtain ⟨x⟩ := ‹Nonempty X›
@@ -76,18 +78,29 @@ theorem exists_isInitialTree {w : QuartetTree X → ℝ} {l : List X} (hnd : l.N
   obtain ⟨R, hR⟩ := exists_isGreedyTree w hne hnd
   rw [hl] at hR
   obtain ⟨T, hT, hloc⟩ := exists_isNNIImprovement_isNNILocalOptimum w (unroot R)
-  exact ⟨T, ⟨l, R, hR, hT⟩, hloc⟩
+  exact ⟨R, T, hR, hT, hloc⟩
 
-/-- **What the ASTER search returns** (`aster:dp`). An output of the search is a binary tree
-drawing its tripartitions from the initial trees, of largest score among such trees; in particular
-its score is at least that of each initial tree. -/
+/-- **What a run of the ASTER search returns** (`aster:dp`, with `aster:placement` and
+`aster:nni`). For initial trees `𝒮 0, …, 𝒮 (r-1)`, each built by placement and improved by moves,
+the tree that the dynamic program over their tripartitions produces, under any rule for breaking
+ties, is a binary tree drawing its tripartitions from the initial trees, of largest score among
+such trees; in particular its score is at least that of each initial tree. -/
+theorem aster_search {w : QuartetTree X → ℝ} {r : ℕ} {𝒮 : Fin r → Finset (Finset X)}
+    (h𝒮 : ∀ i, IsInitialTree w (𝒮 i)) {R : Finset (Finset X)}
+    (hR : IsTripTraceback w (initialTripartitions 𝒮) univ R) :
+    IsTripOptimal w (initialTripartitions 𝒮) (unroot R) ∧
+      ∀ i, quartetSupport w (𝒮 i) ≤ quartetSupport w (unroot R) :=
+  aster_dp 𝒮 (fun i => (h𝒮 i).isBinaryTree) hR
+
+/-- **What the ASTER search returns**, for an output (`aster:dp`): a binary tree drawing its
+tripartitions from the initial trees of its run, of largest score among such trees. -/
 theorem IsAsterOutput.spec {w : QuartetTree X → ℝ} {T : Finset (Finset X)}
     (h : IsAsterOutput w T) :
     ∃ (r : ℕ) (𝒮 : Fin r → Finset (Finset X)), 0 < r ∧ (∀ i, IsInitialTree w (𝒮 i)) ∧
       IsTripOptimal w (initialTripartitions 𝒮) T ∧
       ∀ i, quartetSupport w (𝒮 i) ≤ quartetSupport w T := by
   obtain ⟨r, 𝒮, hr, hinit, R, hR, rfl⟩ := h
-  have h := aster_dp 𝒮 (fun i => (hinit i).isBinaryTree) hR
+  have h := aster_search hinit hR
   exact ⟨r, 𝒮, hr, hinit, h.1, h.2⟩
 
 theorem IsAsterOutput.isBinaryTree {w : QuartetTree X → ℝ} {T : Finset (Finset X)}
@@ -95,14 +108,21 @@ theorem IsAsterOutput.isBinaryTree {w : QuartetTree X → ℝ} {T : Finset (Fins
   obtain ⟨r, 𝒮, -, -, hopt, -⟩ := h.spec
   exact hopt.isBinaryTree
 
-/-- **The search can run**: for every number `r ≥ 1` of rounds there is an output. -/
-theorem exists_isAsterOutput (w : QuartetTree X → ℝ) [Nonempty X] {r : ℕ} (hr : 0 < r) :
-    ∃ T, IsAsterOutput w T := by
-  obtain ⟨T₀, hT₀, -⟩ := exists_isInitialTree (w := w) (univ : Finset X).nodup_toList
+/-- **The search can run** (`aster:dp`): for every number `r ≥ 1` of initial trees, there are `r`
+initial trees and an output of the dynamic program over their tripartitions. -/
+theorem exists_aster_run (w : QuartetTree X → ℝ) [Nonempty X] {r : ℕ} (hr : 0 < r) :
+    ∃ 𝒮 : Fin r → Finset (Finset X), (∀ i, IsInitialTree w (𝒮 i)) ∧
+      ∃ R, IsTripTraceback w (initialTripartitions 𝒮) univ R := by
+  obtain ⟨R₀, T₀, hR₀, hT₀, -⟩ := exists_isInitialTree (w := w) (univ : Finset X).nodup_toList
     (Finset.toList_toFinset _)
+  have hinit : IsInitialTree w T₀ := ⟨_, R₀, hR₀, hT₀⟩
   let 𝒮 : Fin r → Finset (Finset X) := fun _ => T₀
-  exact ⟨_, r, 𝒮, hr, fun _ => hT₀, _,
-    isTripTraceback_asterDP 𝒮 (fun _ => hT₀.isBinaryTree) hr, rfl⟩
+  exact ⟨𝒮, fun _ => hinit, _, isTripTraceback_asterDP 𝒮 (fun _ => hinit.isBinaryTree) hr⟩
+
+/-- There is an output of the search. -/
+theorem exists_isAsterOutput (w : QuartetTree X → ℝ) [Nonempty X] : ∃ T, IsAsterOutput w T := by
+  obtain ⟨𝒮, h𝒮, R, hR⟩ := exists_aster_run w (r := 1) one_pos
+  exact ⟨_, 1, 𝒮, one_pos, h𝒮, R, hR, rfl⟩
 
 /-- An optimum over the trees drawing their tripartitions from `𝔗` is the binary tree `S` whose
 quartet trees outweigh their alternatives, as soon as `S` draws its tripartitions from `𝔗`. -/

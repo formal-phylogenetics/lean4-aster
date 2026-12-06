@@ -36,7 +36,7 @@ from the equilibrium distribution.
 * `printedSiteWeight`, `printed_not_consistent`: with the weights of Fig. 1D as printed, the
   topology of the gene tree can have a smaller expected weight than an alternative, already under
   F81 (`κ = 0`) and without incomplete lineage sorting;
-* `jc69`, `jcWeight`, `jc69_expected_gap`, `jc69_expected_alt_eq` (`caster:site:gene`, JC69,
+* `jc69`, `jcWeight`, `jc69_expected_gap` (`caster:site:gene`, JC69,
   Fig. 1C): under JC69 the expected weight of `ab|cd` exceeds those of the alternatives, which are
   equal, by `(3/4) e^{-(ℓ_a + ℓ_b + ℓ_c + ℓ_d)} (1 - e^{-ℓ_e})`.
 -/

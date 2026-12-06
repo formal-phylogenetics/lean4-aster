@@ -34,7 +34,7 @@ expected scores of all three topologies are the same."
 | [`Site.lean`](Site.lean): `f84_expected_true`, `f84_expected_alt`, `f84_expected_lt` | on one gene tree `ab\|cd` under F84, the expected weight of `ab\|cd` is `8 π_A π_G π_C π_T Π_R Π_Y e^{-(1+κ)(ℓ_a+ℓ_b+ℓ_c+ℓ_d)}(1 - e^{-ℓ_e})` and those of the alternatives are `0` | direct computation, factoring the expectation through the two cherries |
 | `jc69_expected_gap` | under JC69 (Fig. 1C) the alternatives have equal expected weights, exceeded by that of `ab\|cd` by `(3/4) e^{-(ℓ_a+ℓ_b+ℓ_c+ℓ_d)}(1 - e^{-ℓ_e})` | direct computation |
 | `printed_not_consistent` | with the weights of Fig. 1D as printed, an alternative can have the larger expected weight, under F81 and without incomplete lineage sorting | explicit parameters, exact arithmetic |
-| [`Pair.lean`](Pair.lean): `pair_expected_true`, `pair_expected_alt`, `pair_expected_lt`, `isLumpedChain` | for two independent sites under an LM model, the lumped letters follow a two-state chain, and the expected weight of `ab\|cd` is `8p²q² e^{-r(ℓ_a+ℓ_b+ℓ_c+ℓ_d)}`, of the alternatives `8p²q² e^{-r(ℓ_a+ℓ_b+ℓ_c+ℓ_d+2ℓ_e)}` | the independence of the two sites, the two-state chain, and uniqueness for a linear differential equation |
+| [`Pair.lean`](Pair.lean): `pair_expected_true`, `pair_expected_alt`, `pair_expected_lt`, `isLumpedChain`, `IsLM.lumpedRates`, `lumpPattern_eq`, `pair_expected_LM` | for two independent sites under an LM model, the lumped letters at the leaves follow a two-letter chain on the gene tree, and the expected weight of `ab\|cd` is `8p²q² e^{-r(ℓ_a+ℓ_b+ℓ_c+ℓ_d)}`, of the alternatives `8p²q² e^{-r(ℓ_a+ℓ_b+ℓ_c+ℓ_d+2ℓ_e)}` | the independence of the two sites, the two-state chain, and uniqueness for a linear differential equation |
 | [`Models.lean`](Models.lean): `isLM_RY_of_isTN93`, `exists_isLM_RY_not_isTN93`, `isTN93_of_isF84`, `isLM_RY_of_isF84`, `isLM_of_isF81`, `isLM_of_isK81`, `isF84_of_isJC69` | TN93 is strictly inside LM1, F84 inside TN93, F81 and K81 inside the three LM models, JC69 inside F84 | from the rate matrices |
 | `hasDerivAt_f84` | the F84 transition probabilities of [`Site.lean`](Site.lean) solve the forward equation of the F84 rates | differentiation |
 
@@ -62,4 +62,4 @@ expected scores of all three topologies are the same") needs the multispecies co
 branch lengths: the collection's coalescent (lean4-phylogenetics) describes gene tree topologies
 only. Theorem 1 itself rests on it, and on the restriction of that model to four species. The
 consequence for consistency, once each gene favours the species tree in expectation, is proved in
-[`Aster.caster_tendsto_optimal`](../../Tools/Caster.lean).
+[`Aster.caster_tendsto_optimal`](../../Tools/Caster.lean#L121).

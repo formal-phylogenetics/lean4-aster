@@ -16,7 +16,7 @@ project:
     consistent estimator, and weights summed over independent units with an expected gap are
     consistent for each quartet; the guarantees of the search (the dynamic program returns a tree
     optimal among those drawing their tripartitions from the initial trees, placement and NNI moves
-    keep trees binary, the moves stop, the search runs from any order of the species); ASTRAL's
+    keep trees binary, the moves stop, the search runs from any given order of the species); ASTRAL's
     and CASTER's scores in the framework; the four-taxon theorem of the multispecies coalescent and
     its failure under gene flow (Solís-Lemus, Yang, Ané 2016, at their parameters); CASTER's
     substitution models and the expected site and pair weights on one gene tree under F84, JC69 and
@@ -118,15 +118,16 @@ fidelity:
     choices (order of placement, number of initial trees, NNI moves made, ties of the dynamic
     program), and the root of the dynamic program's rooted trees is unconstrained; CASTER's weights
     are those of ASTER's implementation, since the F84 weights printed in CASTER's Fig. 1D are not
-    consistent (E2, with a counterexample); branch lengths count the expected redraws of a base, so
+    consistent (C1, with a counterexample); branch lengths count the expected redraws of a base, so
     that rate heterogeneity changes only the lengths. The consistency claims are about a binary
     species tree.
 
 review:
   status: "agent-reviewed"
   reviewers:
-    - "Claude Opus 5.5 (claude-opus-5-5), the main session, 2026-12-05: the findings against the sources' text (the quotes behind E1, E3, E4, CASTER's Fig. 1D read and the counterexample recomputed), and a sample of the literature's citations"
-  notes: "No human has reviewed the formalization. The Challenge is compared to the Solution by Comparator."
+    - "Claude Opus 5.5 (claude-opus-5-5), one sub-agent, 2026-12-06: every statement of record and of the library against the paper and the cited sources, the findings against the sources' text, and the README's and the report's claims about what is proved"
+    - "Claude Opus 5.5 (claude-opus-5-5), the main session, 2026-12-05 and 2026-12-06: the findings against the sources' text (the quotes behind E1 to E3, CASTER's Fig. 1D read and the counterexample recomputed, the numbers of C2), and a sample of the literature's citations"
+  notes: "No human has reviewed the formalization. An AI agent that did not write it reviewed the statements and the findings against the sources. The Challenge is compared to the Solution by Comparator."
 
 alignment:
   namespace: "AsterChallenge"
@@ -160,17 +161,17 @@ alignment:
       lean: "AsterChallenge.aster_search"
       module: "Aster.Challenge"
       status: "proved"
-      note: "An output of the search is a binary tree drawing its tripartitions from the initial trees, optimal among such trees, at least as good as each initial tree."
+      note: "For initial trees built by placement and improved by moves, the tree the dynamic program produces from their tripartitions is a binary tree drawing its tripartitions from them, optimal among such trees, at least as good as each initial tree."
     - source: "Section ASTER: initial trees from any order"
       lean: "AsterChallenge.exists_isInitialTree"
       module: "Aster.Challenge"
       status: "proved"
-      note: "Greedy placement in any order of the species, followed by improving NNI moves until none improves, gives an initial tree."
+      note: "For every given order of the species, greedy placement in that order builds a tree, and improving NNI moves from it lead to a tree that no move improves."
     - source: "Section ASTER: the search runs"
-      lean: "AsterChallenge.exists_isAsterOutput"
+      lean: "AsterChallenge.exists_aster_run"
       module: "Aster.Challenge"
       status: "proved"
-      note: "For every number of initial trees there is an output."
+      note: "For every number r of initial trees, there are r initial trees and an output of the dynamic program over their tripartitions."
     - source: "Section ASTER: the search and a dominant tree"
       lean: "AsterChallenge.eq_of_dominates_of_initial"
       module: "Aster.Challenge"

@@ -8,11 +8,9 @@
 # Aster/External/ (CONVENTIONS, Section 6); rows prefixed with a source's key are cited results
 # formalized here.
 intro:quartets	claim	0
-intro:allman	claim	0	astral:thm2:quartet
 intro:consistent-sum	claim	0	intro:quartets,astral:thm2:quartet,astral:thm2,caster:thm1
-intro:no-enumeration	claim	0	astral:supp:W,astral:final-score
+intro:no-enumeration	claim	0	astral:supp:W
 aster:same-strategy	claim	0	intro:consistent-sum
-aster:objective	definition	0
 aster:placement	claim	0
 aster:nni	claim	0
 aster:dp	claim	0
@@ -30,13 +28,13 @@ caster:consistent	claim	0	caster:thm1
 caster:site	claim	0	caster:thm1
 caster:pair	claim	0	caster:models
 caster:general	claim	0	caster:models
+# disc:central is also the "theoretical advantages (Allman et al. 2011)" of the introduction.
 disc:central	claim	0	astral:thm2:quartet
 disc:gene-flow	claim	0	solislemus2016:anomaly
 # Results of lean4-astral (Mirarab et al. 2014), restated in Aster/External/Mirarab2014/.
 astral:thm2:quartet	claim	0
 astral:thm2	theorem	0
 astral:supp:W	claim	0
-astral:final-score	claim	0
 # Solís-Lemus, Yang, Ané 2016, formalized in Aster/External/SolisLemus2016/: the concordance factors
 # of their Fig. 1 network (pp. 4-5, from Solís-Lemus and Ané 2016) and the anomaly of Table 1.
 solislemus2016:cf	claim	0
@@ -45,5 +43,8 @@ solislemus2016:anomaly	claim	0	solislemus2016:cf
 # site-pattern weights on one gene tree (the step of the proof of Theorem 1 without deep
 # coalescence), the models, and Theorem 1.
 caster:site:gene	claim	0
+caster:pair:gene	claim	0
 caster:models	claim	0
-caster:thm1	theorem	0	caster:site:gene
+# caster:thm1 has no Lean declaration: the step that averages over the multispecies coalescent is not
+# formalized (the report, Section 9).
+caster:thm1	theorem	0	caster:site:gene,caster:pair:gene

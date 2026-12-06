@@ -27,9 +27,10 @@ the collection rooted at
 
 | Part of the paper | Status |
 | --- | --- |
-| Introduction: a consistent score per quartet, summed over all `C(n, 4)` quartets, optimized without listing quartets | Proved (the framework, for any weights; ASTRAL's and CASTER's scores in it) |
+| Introduction: a consistent score per quartet, summed over all `C(n, 4)` quartets | Proved (the framework, for any weights; ASTRAL's and CASTER's scores in it) |
+| Introduction: the sum optimized without listing quartets | Proved for ASTRAL's score; for the other tools, left to their papers' repositories or not formalized (report, Section 9) |
 | Section ASTER: placement, NNI moves, dynamic program over tripartitions | Proved, as a specification over all the search's choices |
-| ASTRAL-IV: consistency under the multispecies coalescent | Proved, from lean4-astral |
+| ASTRAL-IV: "ASTRAL was designed for statistical consistency" | ASTRAL's consistency proved, from lean4-astral; the paper does not claim that the ASTER search is consistent, and its placement step under dominance (wASTRAL's Theorem 4) is left to lean4-wastral |
 | ASTRAL-IV: linear in `k`, ASTRAL-III `O(k^2.73)`; multiple individuals | Left to lean4-wastral, lean4-astral-iii, lean4-astral-multi |
 | Weighted ASTRAL; ASTRAL-Pro 3 | Left to lean4-wastral, lean4-astral-pro, lean4-astral-pro2 |
 | CASTER: score summed over quartets and sites; its models; its weights on one gene tree | Proved |
@@ -44,21 +45,21 @@ The theorems marked ✓ are compared with their statements in the Challenge
 
 | Paper | Lean | Statement |
 | --- | --- | --- |
-| Introduction ✓ | [`Aster.card_quartets`](Aster/Framework/Objective.lean#L42), [`Aster.quartetSupport_eq_sum_quartets`](Aster/Framework/Objective.lean#L61) | There are `C(n, 4)` quartets, and a binary tree displays one quartet tree on each. |
+| Introduction ✓ | [`Aster.card_quartets`](Aster/Framework/Objective.lean#L42), [`Phylogenetics.IsBinaryTree.existsUnique_displays`](Aster/Framework/Objective.lean#L49) | There are `C(n, 4)` quartets, and a binary tree displays exactly one quartet tree on each. |
 | Introduction ✓ | [`Aster.quartetSupport_lt_of_dominates`](Aster/Framework/Objective.lean#L80) | If every quartet tree of a binary tree outweighs its alternatives, the tree has a larger score than every other binary tree. |
 | Introduction ✓ | [`Aster.IsQuartetConsistent.tendsto_optimal`](Aster/Framework/Consistency.lean#L124) | A score consistent for each quartet, summed over all quartets, gives a statistically consistent estimator. |
 | Introduction ✓ | [`Aster.isQuartetConsistent_of_iid`](Aster/Framework/Consistency.lean#L140) | Weights summed over independent units with an expected gap for each quartet are consistent for each quartet. |
 | Introduction | [`Aster.astral_isQuartetConsistent`](Aster/Tools/AstralIV.lean#L73), [`Aster.caster_tendsto_optimal`](Aster/Tools/Caster.lean#L121) | ASTRAL's gene-tree counts are consistent for each quartet; CASTER is consistent once each gene favours the species tree in expectation. |
 | Introduction | [`Aster.astral_score_from_gene_tree_nodes`](Aster/Tools/AstralIV.lean#L148) | Twice ASTRAL's score is a sum over the nodes of the tree and of the gene trees, with no quartet listed. |
-| ASTER ✓ | [`Aster.IsAsterOutput.spec`](Aster/Search/Algorithm.lean#L84) | The search returns a binary tree drawing its tripartitions from the initial trees, optimal among those, and at least as good as each initial tree. |
-| ASTER ✓ | [`Aster.exists_isInitialTree`](Aster/Search/Algorithm.lean#L68), [`Aster.exists_isAsterOutput`](Aster/Search/Algorithm.lean#L99) | The search runs from any order of the species; its NNI moves stop at a tree that no move improves. |
+| ASTER ✓ | [`Aster.aster_search`](Aster/Search/Algorithm.lean#L88) | For initial trees built by placement and improved by moves, the dynamic program returns a binary tree drawing its tripartitions from them, optimal among such trees, and at least as good as each. |
+| ASTER ✓ | [`Aster.exists_isInitialTree`](Aster/Search/Algorithm.lean#L69), [`Aster.exists_aster_run`](Aster/Search/Algorithm.lean#L113) | From any given order of the species, placement builds a tree and NNI moves from it stop at a tree that no move improves; the search runs for any number of initial trees. |
 | ASTER | [`Aster.aster_dp`](Aster/Search/DP.lean#L599), [`Phylogenetics.IsBinaryClusterTree.place`](Aster/Search/Placement.lean#L80), [`Phylogenetics.IsBinaryTree.nni`](Aster/Search/NNI.lean#L349) | The dynamic program, placement and NNI moves, each on its own. |
-| ASTRAL-IV | [`Aster.astraliv_consistency`](Aster/Tools/AstralIV.lean#L97) | ASTRAL is consistent, exact and in default mode. |
-| CASTER | [`External.Zhang2025.f84_expected_true`](Aster/External/Zhang2025/Site.lean#L354), `f84_expected_alt`, `jc69_expected_gap`, `pair_expected_true` | On one gene tree, the topology of the gene tree has the largest expected weight under F84, JC69 and the LM models. |
+| ASTRAL-IV | [`Aster.astraliv_consistency`](Aster/Tools/AstralIV.lean#L97) | ASTRAL (Mirarab et al. 2014, Theorem 2) is consistent, exact and in default mode. |
+| CASTER | [`External.Zhang2025.f84_expected_true`](Aster/External/Zhang2025/Site.lean#L354), `f84_expected_alt`, `jc69_expected_gap`, `pair_expected_true` | On one gene tree, the topology of the gene tree has the largest expected weight under F84, JC69 and, for pairs of sites, the lumpable models. |
 | CASTER | [`External.Zhang2025.isLM_RY_of_isTN93`](Aster/External/Zhang2025/Models.lean#L133), `isLM_RY_of_isF84` | LM1 contains TN93, which contains F84. |
 | Discussion | [`Aster.central_theorem`](Aster/Discussion.lean#L36), [`Aster.central_theorem_fails_under_gene_flow`](Aster/Discussion.lean#L48) | The species quartet is the most probable gene quartet under the coalescent, and not under some gene flow. |
 
-The Challenge also compares [`AsterChallenge.score_self`](palomar/Aster/Challenge.lean#L378): on `k` copies of a binary gene tree, the
+The Challenge also compares [`AsterChallenge.score_self`](palomar/Aster/Challenge.lean#L386): on `k` copies of a binary gene tree, the
 tree scores `k · C(n, 4)`.
 
 ## What the audit found
@@ -67,9 +68,9 @@ The full audit is [`docs/Aster/REPORT.md`](docs/Aster/REPORT.md).
 
 | | Finding |
 | --- | --- |
-| E1 | The claim that every tool optimizes a score proved consistent under the coalescent is too broad: wASTRAL's default weighting is only conjectured consistent, ASTRAL-Pro is proved consistent under duplication and loss without incomplete lineage sorting, and contracted gene trees may lose consistency. |
-| E2 | CASTER's Fig. 1D, on which the paper's account of CASTER rests, prints two F84 weights exchanged; with them the true topology can lose on a gene tree without incomplete lineage sorting. ASTER's implementation has the consistent weights. |
-| E3-E6 | The NNI step comes from ASTRAL-Pro 2, not wASTRAL; "super-quadratically" rests on an upper bound; "a more general model" holds for the substitution model only; "6-parameter" counts relative rates. |
+| E1 | The claim that every tool optimizes a score proved consistent under the coalescent is too broad: wASTRAL's default weighting is only conjectured consistent, and ASTRAL-Pro is proved consistent under duplication and loss without incomplete lineage sorting. |
+| E2, E3 | The NNI step comes from ASTRAL-Pro 2, not wASTRAL; "super-quadratically" for ASTRAL-III is not established by a lower bound. |
+| C1 | In CASTER, a cited work, Fig. 1D prints two F84 weights exchanged, and with them its Theorem 1 fails on a gene tree without incomplete lineage sorting. ASTER's implementation has the consistent weights, which the formalization uses. |
 
 ## Trust
 

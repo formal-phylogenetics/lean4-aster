@@ -48,8 +48,8 @@ private theorem exp_neg_sub_sub (a b c : ℝ) :
   rw [← Real.exp_add, ← Real.exp_add]
   ring_nf
 
-/-- **The concordance factor of the major quartet** (Solís-Lemus, Yang, Ané 2016, p. 5, for the
-network of Fig. 1). With `t₁ = ℓ(cut)`, `t₂ = ℓ(hx)`, `t₃ = ℓ(hy)`, `t₄ = ℓ(rx)`, `t₅ = ℓ(ry)` and
+/-- **The concordance factor of the major quartet** (`solislemus2016:cf`; Solís-Lemus, Yang, Ané
+2016, p. 5, for the network of Fig. 1). With `t₁ = ℓ(cut)`, `t₂ = ℓ(hx)`, `t₃ = ℓ(hy)`, `t₄ = ℓ(rx)`, `t₅ = ℓ(ry)` and
 `γ` the inheritance of the gene flow `hy`, at independent inheritance (`ρ = 0`):
 `CF_AB|CD = (1 - γ)² (1 - 2/3 e^{-t₁-t₂}) + 2γ(1 - γ)(1 - e^{-t₁} + 1/3 e^{-t₁-t₄-t₅})
   + γ² (1 - 2/3 e^{-t₁-t₃})`. -/
@@ -237,8 +237,8 @@ theorem displayCF_eq_nmscCF {V E X : Type*} [Fintype V] [Fintype E] [Fintype X] 
     displayCF (geneTreeDist N θ ρ) unroot s = nmscCF N θ ρ s :=
   rfl
 
-/-- **An anomalous unrooted gene tree on four taxa under gene flow** (Solís-Lemus, Yang, Ané 2016,
-pp. 4-5, Fig. 1, Table 1, set 1, `γ = 0.3`). The parameters are valid, the gene flow carries less
+/-- **An anomalous unrooted gene tree on four taxa under gene flow** (`solislemus2016:anomaly`;
+Solís-Lemus, Yang, Ané 2016, pp. 4-5, Fig. 1, Table 1, set 1, `γ = 0.3`). The parameters are valid, the gene flow carries less
 than half of the genes, and the major tree displays `AB|CD`, but under the network multispecies
 coalescent with independent inheritance each minor quartet is strictly more frequent among the
 gene trees than `AB|CD`. So the quartet of the major tree is not the most frequent quartet gene

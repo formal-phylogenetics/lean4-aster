@@ -10,20 +10,20 @@ of [`paper_routes.tsv`](paper_routes.tsv), named after their sections (`intro:`,
 
 Status of the formalization:
 
-- The paper states its mathematics without proofs, as properties of the methods it gathers. Every
-  claim it makes is formalized and proved, except those listed in Section 9: the framework that
-  connects the tools (a score consistent for each quartet, summed over all quartets, gives a
-  consistent estimator), the ASTER search (greedy placement, NNI moves, the dynamic program over
-  the tripartitions of the initial trees), ASTRAL's place in the framework, the four-taxon theorem
-  of the multispecies coalescent and its failure under gene flow, CASTER's objective, its
-  substitution models, and its site and pair weights on one gene tree.
-- Cited results are proved: ASTRAL's from lean4-astral, which this repository requires;
-  Solís-Lemus, Yang, Ané 2016 and CASTER's in [`Aster/External/`](../../Aster/External) (Section 2).
-  The results of wASTRAL, ASTRAL-Pro, ASTRAL-Pro 2, ASTRAL-III and ASTRAL-multi that the paper
-  restates belong to the repositories of the collection that formalize those papers, and are
-  stated here once those repositories exist (Section 9). The step of CASTER's Theorem 1 that
-  averages over the multispecies coalescent needs the coalescent with branch lengths, which the
-  collection lacks (Section 9).
+- The paper states its mathematics without proofs, as properties of the methods it gathers.
+  Formalized and proved: the framework that connects the tools (a score consistent for each
+  quartet, summed over all quartets, gives a consistent estimator), the ASTER search (greedy
+  placement, NNI moves, the dynamic program over the tripartitions of the initial trees), ASTRAL's
+  and CASTER's scores in the framework, ASTRAL's score computed without listing quartets, the
+  four-taxon theorem of the multispecies coalescent and its failure under gene flow, CASTER's
+  substitution models, and its site and pair weights on one gene tree. The claims not formalized
+  are listed in Section 9.
+- Cited results: ASTRAL's are proved from lean4-astral, which this repository requires; those of
+  Solís-Lemus, Yang, Ané 2016 are proved in [`Aster/External/`](../../Aster/External). Of CASTER's,
+  the models and the expected weights on one gene tree are proved there, and its Theorem 1, which
+  averages over the multispecies coalescent with branch lengths, is not (Section 9). The results of
+  wASTRAL, ASTRAL-Pro, ASTRAL-Pro 2, ASTRAL-III and ASTRAL-multi that the paper restates belong to
+  the repositories of the collection that formalize those papers (Section 9).
 - `lake build` succeeds with no `sorry` outside the Challenge's statements, no `admit` and no
   `axiom`; [`scripts/Audit.lean`](../../scripts/Audit.lean) checks that every declaration of the
   library, of the libraries it requires and of the Solution depends only on [`propext`](https://leanprover-community.github.io/mathlib4_docs/Init/Core.html#propext),
@@ -38,10 +38,11 @@ Status of the formalization:
 
 | Kind | Findings |
 | --- | --- |
-| Errors | E1: the claim that every tool optimizes a score proved consistent under the multispecies coalescent is too broad; E2: CASTER's Fig. 1D, which the paper's account of CASTER rests on, prints two of the F84 weights exchanged |
-| Imprecisions | E3: the ASTER search is said to come from wASTRAL, whose search has no NNI step; E4: "super-quadratically" for ASTRAL-III rests on an upper bound; E5: "a more general model" for CASTER-pair holds for the substitution model, not for rate heterogeneity |
-| Conventions | E6: "6-parameter" against CASTER's "seven-parameter" |
-| Typos | E7 |
+| Errors | E1: the claim that every tool optimizes a score proved consistent under the multispecies coalescent is too broad |
+| Imprecisions | E2: the ASTER search is said to come from wASTRAL, whose search has no NNI step; E3: "super-quadratically" for ASTRAL-III is not established by a lower bound |
+| Conventions | E4: "6-parameter" against CASTER's "seven-parameter" |
+| Typos | E5 |
+| Errors in the works the paper cites | C1: CASTER's Fig. 1D prints two of its F84 weights exchanged, and with them its Theorem 1 fails; C2: slips in the numbers of Solís-Lemus, Yang, Ané 2016 |
 | Missing hypotheses | none in the paper's own claims; its consistency claims presuppose a binary species tree, as the cited theorems do (Section 4) |
 | Use of cited results | Section 2: the claims on wASTRAL and ASTRAL-Pro go beyond what those papers prove (E1) |
 
@@ -56,7 +57,7 @@ Status of the formalization:
 | The weight of a tripartition from the nodes of the gene trees | the sum is optimized "without ever listing or enumerating all quartets" | Mirarab et al. 2014, Supplement, Section 1 | [`External.Mirarab2014.supp_W`](../../Aster/External/Mirarab2014/Astral.lean#L82) | lean4-astral's `supp_W` |
 | The concordance factors of the network of Fig. 1, and the anomaly at Table 1, set 1, `γ = 0.3` | "does not hold true for some gene flow scenarios" | Solís-Lemus, Yang, Ané 2016, pp. 4-5 | [`External.SolisLemus2016.cf_abcd`](../../Aster/External/SolisLemus2016/FourTaxa.lean#L56), `anomaly`, `anomaly_displayCF` | the network multispecies coalescent of lean4-phylogenetics, computed along chains (lean4-phylo-network), then the source's numbers |
 | The expected site weights on one gene tree, F84 and JC69 | "defining a way to weight site patterns for each quartet to enable a statistically consistent estimator" | Zhang, Nielsen, Mirarab 2025 (CASTER), Theorem 1, Fig. 1C, 1D | [`External.Zhang2025.f84_expected_true`](../../Aster/External/Zhang2025/Site.lean#L354), `f84_expected_alt`, `f84_expected_lt`, `jc69_expected_gap` | the formalization's own computation (the source's proof is in a supplement that could not be obtained) |
-| The expected pair weights on one gene tree under the LM models | CASTER-pair "assumes one of three ... 'lumpable' sub-models of GTR" | CASTER, Theorem 1 | [`External.Zhang2025.pair_expected_true`](../../Aster/External/Zhang2025/Pair.lean#L132), `pair_expected_alt`, `isLumpedChain` | the formalization's own |
+| The expected pair weights on one gene tree under the LM models | CASTER-pair "assumes one of three ... 'lumpable' sub-models of GTR" | CASTER, Theorem 1 | [`External.Zhang2025.pair_expected_LM`](../../Aster/External/Zhang2025/Pair.lean#L570), from `IsLM.lumpedRates`, `lumpPattern_eq`, `isLumpedChain`, `pair_expected_true`, `pair_expected_alt` | the formalization's own: the lumped letters of an LM model follow a two-letter chain, by reversibility and uniqueness for a linear differential equation |
 | TN93 inside LM1, F84 inside TN93, F81 and K81 inside every LM model | "one is a generalization of TN93", "CASTER-pair allows a more general model" | CASTER, Materials and methods | [`External.Zhang2025.isLM_RY_of_isTN93`](../../Aster/External/Zhang2025/Models.lean#L133), `isTN93_of_isF84`, `isLM_of_isF81`, `isLM_of_isK81` | from the rate matrices |
 
 ### Standard facts used without citation
@@ -74,11 +75,11 @@ Status of the formalization:
 | --- | --- | --- |
 | Allman, Degnan, Rhodes 2011 | introduction, Discussion | Correct: the four-taxon theorem is what makes a quartet score consistent under the multispecies coalescent. |
 | Mirarab et al. 2014; Mirarab, Warnow 2015; Zhang et al. 2018 | ASTRAL-IV | Correct for ASTRAL's consistency with binary gene trees. ASTRAL-III warns that contracting low-support branches, which the paper recommends, "may lose statistical guarantees of consistency" (E1). |
-| Zhang, Mirarab 2022b (wASTRAL) | introduction, ASTER, wASTRAL | The weighted score that wASTRAL uses by default, with both supports and lengths, is only conjectured consistent there (E1). The ASTER search is introduced there without the NNI step (E3). |
+| Zhang, Mirarab 2022b (wASTRAL) | introduction, ASTER, wASTRAL | The weighted score that wASTRAL uses by default, with both supports and lengths, is only conjectured consistent there (E1). The ASTER search is introduced there without the NNI step (E2). |
 | Zhang et al. 2020; Zhang, Mirarab 2022a (ASTRAL-Pro, ASTRAL-Pro 2) | introduction, ASTRAL-Pro-3 | ASTRAL-Pro is proved consistent under a model of gene duplication and loss without incomplete lineage sorting, and under the multispecies coalescent only for single-copy input (E1). |
 | Rabiee, Sayyari, Mirarab 2019 | ASTRAL-IV | Correct. |
-| Zhang, Nielsen, Mirarab 2025 (CASTER) | CASTER | Correct for Theorem 1 as stated, with the weights of ASTER's implementation; the weights printed in CASTER's Fig. 1D are not consistent (E2). |
-| Zhang, Mirarab 2022b; Zhang et al. 2018 | "linearly ... compared to super-quadratically" | The bounds are those of the sources (wASTRAL, Proposition 4; ASTRAL-III, Theorem 1); "super-quadratically" is not shown by an upper bound (E4). |
+| Zhang, Nielsen, Mirarab 2025 (CASTER) | CASTER | Theorem 1 as stated names the F84 weights of its Fig. 1D, and with those it fails (C1). The paper's claim, "defining a way to weight site patterns ... to enable a statistically consistent estimator", holds for the weights of ASTER's implementation; of its proof, the step on one gene tree is proved here and the average over the coalescent is not (Section 9). |
+| Zhang, Mirarab 2022b; Zhang et al. 2018 | "linearly ... compared to super-quadratically" | The bounds are those of the sources (wASTRAL, Proposition 4; ASTRAL-III, Theorem 1); "super-quadratically" is not shown by an upper bound (E3). |
 | Solís-Lemus, Yang, Ané 2016 | Discussion | Correct: their Table 1 has parameters, with less than half of the genes through gene flow, under which both minor quartets are more frequent than the major one. |
 
 The citations of Maddison 1997, Degnan and Rosenberg 2009, Blischak et al. 2023, Stiller et al.
@@ -103,31 +104,23 @@ sorting (ILS) for a quartet and is then summed over all quartets". Of the method
   Theorem 2), and under the multispecies coalescent only for single-copy gene trees, where it is
   ASTRAL's score; consistency under the model with both (DLCoal) is left open there;
 - ASTRAL with gene trees whose low-support branches are contracted, which the paper recommends,
-  "may lose statistical guarantees of consistency" (Zhang et al. 2018, Discussion).
+  "may lose statistical guarantees of consistency" (Zhang et al. 2018, Discussion). Contraction is a
+  preprocessing of the input rather than a change of the score, so this bears on the recommended
+  use of ASTRAL-IV, not on its score.
+
+The Discussion's "the central theorem underpinning all of them" overreaches in the same way:
+ASTRAL-Pro's consistency for multi-copy gene trees rests on its Proposition 3 (every
+speciation-driven quartet of a correctly tagged gene tree matches the species tree under duplication
+and loss), not on the four-taxon theorem of the multispecies coalescent.
 
 The framework that the claim describes is proved here ([`Aster.IsQuartetConsistent.tendsto_optimal`](../../Aster/Framework/Consistency.lean#L124)):
 a score consistent for each quartet, summed over all quartets, gives a consistent estimator. The
 claim holds for the scores whose per-quartet consistency is proved: ASTRAL's
 ([`Aster.astral_isQuartetConsistent`](../../Aster/Tools/AstralIV.lean#L73)), wASTRAL's support-only and length-only scores under their
-models, and CASTER's (Theorem 1, Section 9).
+models, and CASTER's with the weights of ASTER's implementation (C1; the average over the
+coalescent in its proof is not formalized, Section 9).
 
-### E2. Section CASTER, through CASTER's Fig. 1D: two F84 weights exchanged
-
-The paper's account of CASTER-site rests on the site-pattern weights of CASTER (Zhang, Nielsen,
-Mirarab 2025, Fig. 1D). As printed there (First Release; also the authors' accepted manuscript and
-their 2024 slides), the weight of the columns `R₁R₂Y₁Y₁` and `Y₁Y₁R₁R₂` is
-`-2 π_A π_G (π_C² + π_T²)` and that of `R₁R₁Y₁Y₂` and `Y₁Y₂R₁R₁` is `-2 π_C π_T (π_A² + π_G²)`. ASTER's
-implementation (`src/sequence.hpp`) has them exchanged, which makes the weight the product form
-`φ_R(x_a, x_b) φ_Y(x_c, x_d) + φ_Y(x_a, x_b) φ_R(x_c, x_d)`. With the printed weights the gene
-tree's topology does not always have the largest expected weight: with base frequencies `(π_A, π_C,
-π_G, π_T) = (2/5, 1/5, 1/10, 3/10)` under F81, already on one gene tree without incomplete lineage
-sorting, an alternative scores more ([`External.Zhang2025.printed_not_consistent`](../../Aster/External/Zhang2025/Site.lean#L444)). With the
-implemented weights the alternatives have expected weight `0` and the gene tree's topology a
-positive one ([`External.Zhang2025.f84_expected_true`](../../Aster/External/Zhang2025/Site.lean#L354), `f84_expected_alt`). The two tables agree for
-equal base frequencies. Theorem 1 holds for the implemented weights (on one gene tree, the step the
-formalization proves); the formalization uses them.
-
-### E3. Section ASTER: the origin of the NNI step
+### E2. Section ASTER: the origin of the NNI step
 
 "The underlying search algorithm, called ASTER hereafter and first introduced by Zhang and Mirarab
 (2022b) for weighted ASTRAL, ... is comprised of (i) ..., (ii) nearest-neighbor interchange (NNI)
@@ -136,32 +129,58 @@ placement and dynamic programming (their Algorithms S1-S3); the NNI step appears
 (Zhang, Mirarab 2022a: "perform up to `O(√n)` NNI moves to improve its score"). The
 formalization's search includes the NNI step, as the paper describes it.
 
-### E4. Section ASTRAL-IV: "super-quadratically"
+### E3. Section ASTRAL-IV: "super-quadratically"
 
 "ASTRAL-IV scales linearly with the number of genes k compared to super-quadratically for
 ASTRAL-III (`O(k^2.73)` in the worst case and around quadratically in practice)". ASTRAL-III proves
-the upper bound `O(D(nk)^{1.726})` with `D = O(nk)` (Zhang et al. 2018, Theorem 1); no lower bound
-shows that its running time grows faster than `k²`.
+the upper bound `O(D(nk)^{1.726})` with `D = O(nk)` (Zhang et al. 2018, Theorem 1), and measures an
+average growth of `O(k^{2.08})` on its data (ASTRAL-II: `O(k^{2.28})`); wASTRAL describes it as
+"roughly `O(k²n²)` in practice". No lower bound shows that its running time grows faster than `k²`
+in the worst case.
 
-### E5. Section CASTER: "CASTER-pair allows a more general model"
-
-F84 is a TN93 model and TN93 is an LM1 model ([`External.Zhang2025.isLM_RY_of_isF84`](../../Aster/External/Zhang2025/Models.lean#L167)), so the
-substitution models of CASTER-pair include CASTER-site's. CASTER-pair also needs the two sites of
-a pair to evolve with the same rates, while CASTER-site allows "any form of mutation rate
-heterogeneity"; the paper notes that pairing "may reduce the robustness to mutation rate
-heterogeneity".
-
-### E6. Section CASTER: "6-parameter"
+### E4. Section CASTER: "6-parameter"
 
 CASTER calls the LM models "seven-parameter" special cases of the "nine-parameter" GTR model,
 counting the overall rate; the paper's "6-parameter" counts relative rates only. Both describe the
 same models.
 
-### E7. Typos
+### E5. Typos
 
 - Abstract: "single-copy gene tees" for "gene trees".
-- References: "Mol Biol Evo" for "Mol Biol Evol" (Zhang and Mirarab 2022b).
+- Section ASTRAL-IV: "leading to following four advantages" for "leading to the following four
+  advantages".
+- References: "Mol Biol Evo" for "Mol Biol Evol" (Zhang and Mirarab 2022b); "ASTRAL-pro" for
+  "ASTRAL-Pro" in the title of Zhang et al. 2020; a stray "page 2025.01.20.633983" in the reference
+  to WASTER.
 - The tool is written "ASTRAL-Pro-3" (section title), "ASTRAL-Pro3" and "ASTRAL-Pro 3".
+
+### Errors in the works the paper cites
+
+#### C1. CASTER, Fig. 1D: two F84 weights exchanged
+
+The paper's account of CASTER-site rests on CASTER's site-pattern weights (Zhang, Nielsen, Mirarab
+2025, Fig. 1D, and Theorem 1, which names "the associated site pattern weights defined in Fig. 1, C
+and D"). As printed there (First Release; also the authors' accepted manuscript and their 2024
+slides, as reported by the agent that read them), the weight of the columns `R₁R₂Y₁Y₁` and
+`Y₁Y₁R₁R₂` is `-2 π_A π_G (π_C² + π_T²)` and that of `R₁R₁Y₁Y₂` and `Y₁Y₂R₁R₁` is
+`-2 π_C π_T (π_A² + π_G²)`. ASTER's implementation (`src/sequence.hpp`, `quadPos` and `scorePos`)
+has them exchanged, which makes the weight the product form
+`φ_R(x_a, x_b) φ_Y(x_c, x_d) + φ_Y(x_a, x_b) φ_R(x_c, x_d)`. With the printed weights the gene
+tree's topology does not always have the largest expected weight: with base frequencies `(π_A, π_C,
+π_G, π_T) = (2/5, 1/5, 1/10, 3/10)` under F81, on one gene tree without incomplete lineage sorting,
+an alternative scores more ([`External.Zhang2025.printed_not_consistent`](../../Aster/External/Zhang2025/Site.lean#L444)), so Theorem 1 as stated
+fails for F84. With the implemented weights the alternatives have expected weight `0` and the gene
+tree's topology a positive one ([`External.Zhang2025.f84_expected_true`](../../Aster/External/Zhang2025/Site.lean#L354), `f84_expected_alt`). The two
+tables agree for equal base frequencies. The paper itself prints no weights; its claim holds for
+the implemented weights, which the formalization uses. No correction was found (Section 10).
+
+#### C2. Solís-Lemus, Yang, Ané 2016: numbers
+
+The caption of their Fig. 2 gives the anomaly zone as `(0.212, 0.867)` where the text has the
+correct `0.876`; three entries of their Tables 1 and 2 are truncated or rounded from a rounded value
+(`0.260` for `0.2609`, `0.401` for `0.4016`, `0.319` for `0.3185`); and p. 5 writes "AB|A" for
+"CB|A". The numbers that the anomaly rests on (Table 1, set 1, `γ = 0.3`) are correct
+([`Aster/External/SolisLemus2016/README.md`](../../Aster/External/SolisLemus2016/README.md)).
 
 ## 4. Missing hypotheses
 
@@ -182,7 +201,9 @@ None: the paper states no hypotheses beyond the models of the methods it describ
 - **"A statistically consistent score per four species".** Random weights after `k` units of data
   under which, for every quartet tree of the species tree and each alternative, the probability
   that the quartet tree outweighs the alternative tends to one ([`Aster.IsQuartetConsistent`](../../Aster/Framework/Consistency.lean#L87)). The
-  units are gene trees for the ASTRAL tools and sites or pairs of sites for CASTER.
+  units are gene trees for the ASTRAL tools and, for CASTER, genes, each contributing a site or a
+  pair of sites (in CASTER's model the sites of one gene share its gene tree, so they are not
+  independent units).
   [`Aster.isQuartetConsistent_of_iid`](../../Aster/Framework/Consistency.lean#L140) gives the form in which the sources prove it: independent,
   identically distributed units under which each quartet tree of the species tree has a larger
   expected weight.
@@ -191,6 +212,11 @@ None: the paper states no hypotheses beyond the models of the methods it describ
   program breaks ties ([`Aster.IsAsterOutput`](../../Aster/Search/Algorithm.lean#L55)). Greedy placement puts each species where the score
   of the new tree, on the species placed so far, is largest; the counters with which wASTRAL
   computes that place (its Theorem 3) are not part of it.
+- **"Initial trees".** The paper's steps (i) and (ii) build trees by placement and then improve them
+  by NNI moves; the initial trees whose tripartitions the dynamic program uses are taken after the
+  moves ([`Aster.IsInitialTree`](../../Aster/Search/Algorithm.lean#L50)). wASTRAL's Algorithm S2 also stores the tripartitions of every tree
+  obtained by placing the last species on any branch, a larger table than its main text describes;
+  the formalization follows the paper's description.
 - **"Drawing its tripartitions from initial trees".** The tripartitions of a binary tree are its
   vertex partitions ([`Astral.vertices`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Tripartitions.lean#L41)); the dynamic program runs over rooted binary trees whose
   nodes other than the root have their tripartition in the table, and the root is free, since it
@@ -204,9 +230,12 @@ None: the paper states no hypotheses beyond the models of the methods it describ
   under the network multispecies coalescent with independent inheritance on the network of
   Solís-Lemus, Yang, Ané 2016, Fig. 1, whose major tree keeps, at the reticulation, the parent of
   larger inheritance.
-- **CASTER.** An alignment column is a base for each species; CASTER's score is [`quartetSupport`](../../palomar/Aster/Challenge.lean#L111)
+- **CASTER.** An alignment column is a base for each species; CASTER's score is [`quartetSupport`](../../palomar/Aster/Challenge.lean#L112)
   of the weights summed over columns ([`Aster.casterScore`](../../Aster/Tools/Caster.lean#L105)). The weights are those of ASTER's
-  implementation (E2). Branch lengths count the expected redraws of a base from the equilibrium
+  implementation (`src/sequence.hpp` and `src/sequence-pair.hpp`, function `quadPos`), since the
+  F84 weights printed in CASTER are not consistent (C1). "Allows any form of mutation rate
+  heterogeneity" is read as CASTER's model has it: rates that vary across branches, genes and
+  sites. Branch lengths count the expected redraws of a base from the equilibrium
   frequencies, so that every rate heterogeneity across branches or sites changes only the lengths.
 
 ## 7. Departures from the paper's proofs
@@ -224,26 +253,26 @@ Generated from [`scripts/Audit.lean`](../../scripts/Audit.lean).
 
 | Claim | Lean | Results from prior work used |
 | --- | --- | --- |
-| intro:quartets | [`Aster.card_quartets`](../../Aster/Framework/Objective.lean#L42) | – |
-| intro:quartets, sum | [`Aster.quartetSupport_eq_sum_quartets`](../../Aster/Framework/Objective.lean#L61) | – |
-| intro:consistent-sum, max | [`Aster.quartetSupport_lt_of_dominates`](../../Aster/Framework/Objective.lean#L80) | – |
-| intro:consistent-sum | [`Aster.IsQuartetConsistent.tendsto_optimal`](../../Aster/Framework/Consistency.lean#L124) | – |
-| intro:consistent-sum, iid | [`Aster.isQuartetConsistent_of_iid`](../../Aster/Framework/Consistency.lean#L140) | – |
+| intro:quartets | [`Aster.card_quartets`](../../Aster/Framework/Objective.lean#L42) | none |
+| intro:quartets, sum | [`Aster.quartetSupport_eq_sum_quartets`](../../Aster/Framework/Objective.lean#L61) | none |
+| intro:consistent-sum, max | [`Aster.quartetSupport_lt_of_dominates`](../../Aster/Framework/Objective.lean#L80) | none |
+| intro:consistent-sum | [`Aster.IsQuartetConsistent.tendsto_optimal`](../../Aster/Framework/Consistency.lean#L124) | none |
+| intro:consistent-sum, iid | [`Aster.isQuartetConsistent_of_iid`](../../Aster/Framework/Consistency.lean#L140) | none |
 | intro:consistent-sum, ASTRAL | [`Aster.astral_isQuartetConsistent`](../../Aster/Tools/AstralIV.lean#L73) | [`External.Mirarab2014.thm2_margin`](../../Aster/External/Mirarab2014/Astral.lean#L48) |
-| intro:consistent-sum, CASTER | [`Aster.caster_tendsto_optimal`](../../Aster/Tools/Caster.lean#L121) | – |
-| intro:no-enumeration | [`Aster.two_mul_quartetSupport_eq_sum_nodes`](../../Aster/Tools/AstralIV.lean#L136) | – |
+| intro:consistent-sum, CASTER | [`Aster.caster_tendsto_optimal`](../../Aster/Tools/Caster.lean#L121) | none |
+| intro:no-enumeration | [`Aster.two_mul_quartetSupport_eq_sum_nodes`](../../Aster/Tools/AstralIV.lean#L136) | none |
 | intro:no-enumeration, ASTRAL | [`Aster.astral_score_from_gene_tree_nodes`](../../Aster/Tools/AstralIV.lean#L148) | [`External.Mirarab2014.supp_W`](../../Aster/External/Mirarab2014/Astral.lean#L82) |
-| aster:same-strategy | [`Aster.astral_score_eq`](../../Aster/Tools/AstralIV.lean#L42) | – |
-| aster:placement | [`Phylogenetics.IsBinaryClusterTree.place`](../../Aster/Search/Placement.lean#L80) | – |
-| aster:placement, any order | [`Aster.exists_isGreedyTree`](../../Aster/Search/Placement.lean#L189) | – |
-| aster:nni | [`Phylogenetics.IsBinaryTree.nni`](../../Aster/Search/NNI.lean#L349) | – |
-| aster:nni, stops | [`Aster.exists_isNNIImprovement_isNNILocalOptimum`](../../Aster/Search/NNI.lean#L527) | – |
-| aster:dp | [`Aster.aster_dp`](../../Aster/Search/DP.lean#L599) | – |
-| aster:dp, search | [`Aster.IsAsterOutput.spec`](../../Aster/Search/Algorithm.lean#L84) | – |
-| aster:dp, runs | [`Aster.exists_isAsterOutput`](../../Aster/Search/Algorithm.lean#L99) | – |
+| aster:same-strategy | [`Aster.astral_score_eq`](../../Aster/Tools/AstralIV.lean#L42) | none |
+| aster:placement | [`Phylogenetics.IsBinaryClusterTree.place`](../../Aster/Search/Placement.lean#L80) | none |
+| aster:placement, any order | [`Aster.exists_isGreedyTree`](../../Aster/Search/Placement.lean#L189) | none |
+| aster:nni | [`Phylogenetics.IsBinaryTree.nni`](../../Aster/Search/NNI.lean#L349) | none |
+| aster:nni, stops | [`Aster.exists_isNNIImprovement_isNNILocalOptimum`](../../Aster/Search/NNI.lean#L527) | none |
+| aster:dp | [`Aster.aster_dp`](../../Aster/Search/DP.lean#L599) | none |
+| aster:dp, search | [`Aster.aster_search`](../../Aster/Search/Algorithm.lean#L88) | none |
+| aster:dp, runs | [`Aster.exists_aster_run`](../../Aster/Search/Algorithm.lean#L113) | none |
 | astraliv:consistency | [`Aster.astraliv_consistency`](../../Aster/Tools/AstralIV.lean#L97) | [`External.Mirarab2014.thm2_exact`](../../Aster/External/Mirarab2014/Astral.lean#L60), [`External.Mirarab2014.thm2_default`](../../Aster/External/Mirarab2014/Astral.lean#L70) |
-| caster:quartet-sum | [`Aster.casterScore_eq_sum_quartets`](../../Aster/Tools/Caster.lean#L110) | – |
-| caster:pair | [`External.Zhang2025.exists_isLM_RY_not_isTN93`](../../Aster/External/Zhang2025/Models.lean#L144) | – |
+| caster:quartet-sum | [`Aster.casterScore_eq_sum_quartets`](../../Aster/Tools/Caster.lean#L110) | none |
+| caster:pair | [`External.Zhang2025.exists_isLM_RY_not_isTN93`](../../Aster/External/Zhang2025/Models.lean#L144) | none |
 | caster:general | [`External.Zhang2025.isLM_RY_of_isF84`](../../Aster/External/Zhang2025/Models.lean#L167) | [`External.Zhang2025.isLM_RY_of_isTN93`](../../Aster/External/Zhang2025/Models.lean#L133), [`External.Zhang2025.isTN93_of_isF84`](../../Aster/External/Zhang2025/Models.lean#L155) |
 | disc:central | [`Aster.central_theorem`](../../Aster/Discussion.lean#L36) | [`External.Mirarab2014.thm2_quartet`](../../Aster/External/Mirarab2014/Astral.lean#L39) |
 | disc:gene-flow | [`Aster.central_theorem_fails_under_gene_flow`](../../Aster/Discussion.lean#L48) | [`External.SolisLemus2016.anomaly_displayCF`](../../Aster/External/SolisLemus2016/FourTaxa.lean#L256) |
@@ -275,6 +304,8 @@ Claims whose formalization is not done:
 | ASTRAL-Pro's tagged score, its consistency, its value on single-copy binary gene trees (`astralpro:score`, `astralpro:aster`, `astralpro:single-copy`) | results of Zhang et al. 2020 and Zhang, Mirarab 2022a, which lean4-astral-pro and lean4-astral-pro2 formalize |
 | ASTRAL-III's running time and its score with polytomies (`astraliv:linear`, `astralpro:polytomies`) | results of Zhang et al. 2018, which lean4-astral-iii formalizes |
 | ASTRAL-multi's consistency (`astraliv:multi`) | a result of Rabiee, Sayyari, Mirarab 2019, which lean4-astral-multi formalizes |
+| The sum optimized "without ever listing or enumerating all quartets", for the tools other than ASTRAL (`intro:no-enumeration`): CASTER's count formulas, wASTRAL's counters, ASTRAL-Pro's weights | ASTRAL's formula is proved; wASTRAL's and ASTRAL-Pro's belong to their papers (above); CASTER's count formula for a tripartition is not formalized |
+| The parameter counts of the models (GTR nine or eight, LM seven or six, TN93 six or five, `caster:pair`) | a convention (E4); the models and their inclusions are formalized, not the dimensions of their parameter spaces |
 | CASTER's Theorem 1 beyond one gene tree (`caster:consistent`, `caster:site`) | the step "With deep coalescence, the expected scores of all three topologies are the same" needs the multispecies coalescent with branch lengths and its restriction to four species, which the collection lacks; the passage from that step to consistency is proved ([`Aster.caster_tendsto_optimal`](../../Aster/Tools/Caster.lean#L121)) |
 
 ## 10. The paper in the literature
@@ -387,7 +418,7 @@ used here.
   each quartet tree of the species tree outweighs its alternatives (its Theorem 4); with the NNI
   moves, an optimal tree admits no improving move ([`Aster.IsNNIImprovement.eq_of_isWQCOptimal`](../../Aster/Search/NNI.lean#L540)) and
   the dynamic program returns a dominant tree that it meets
-  ([`Aster.IsAsterOutput.eq_of_dominates_of_initial`](../../Aster/Search/Algorithm.lean#L120)), so the same holds for the search the paper
+  ([`Aster.IsAsterOutput.eq_of_dominates_of_initial`](../../Aster/Search/Algorithm.lean#L140)), so the same holds for the search the paper
   describes once the placement step is shown to build the dominant tree.
 
 ### Simpler proofs

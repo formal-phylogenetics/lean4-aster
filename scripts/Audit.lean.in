@@ -61,6 +61,7 @@ meta def externalResults : List (String × Name) :=
    ("CASTER, F84 gap", ``External.Zhang2025.f84_expected_lt),
    ("CASTER, Fig. 1D printed", ``External.Zhang2025.printed_not_consistent),
    ("CASTER, JC69 gap", ``External.Zhang2025.jc69_expected_gap),
+   ("CASTER, LM pairs", ``External.Zhang2025.pair_expected_LM),
    ("CASTER, TN93 in LM1", ``External.Zhang2025.isLM_RY_of_isTN93),
    ("CASTER, F84 in TN93", ``External.Zhang2025.isTN93_of_isF84),
    ("CASTER, F81 in LM", ``External.Zhang2025.isLM_of_isF81),
@@ -84,8 +85,8 @@ meta def paperResults : List (String × Name) :=
    ("aster:nni", ``Phylogenetics.IsBinaryTree.nni),
    ("aster:nni, stops", ``Aster.exists_isNNIImprovement_isNNILocalOptimum),
    ("aster:dp", ``Aster.aster_dp),
-   ("aster:dp, search", ``Aster.IsAsterOutput.spec),
-   ("aster:dp, runs", ``Aster.exists_isAsterOutput),
+   ("aster:dp, search", ``Aster.aster_search),
+   ("aster:dp, runs", ``Aster.exists_aster_run),
    ("astraliv:consistency", ``Aster.astraliv_consistency),
    ("caster:quartet-sum", ``Aster.casterScore_eq_sum_quartets),
    ("caster:pair", ``External.Zhang2025.exists_isLM_RY_not_isTN93),
@@ -99,7 +100,7 @@ meta def solutionResults : List Name :=
   [``AsterChallenge.card_quartets, ``AsterChallenge.existsUnique_displays,
    ``AsterChallenge.quartetSupport_lt_of_dominates, ``AsterChallenge.tendsto_optimal,
    ``AsterChallenge.isQuartetConsistent_of_iid, ``AsterChallenge.aster_search,
-   ``AsterChallenge.exists_isInitialTree, ``AsterChallenge.exists_isAsterOutput,
+   ``AsterChallenge.exists_isInitialTree, ``AsterChallenge.exists_aster_run,
    ``AsterChallenge.eq_of_dominates_of_initial, ``AsterChallenge.score_self]
 
 /-- Lean's standard axioms. -/

@@ -151,7 +151,7 @@ theorem exists_isLM_RY_not_isTN93 : ∃ Q : Base → Base → ℝ, IsLM .RY Q �
   simp [k81Kind, IsPurine] at hAC hGC
   linarith
 
-/-- F84 is a TN93 model. -/
+/-- F84 is a TN93 model (`caster:models`). -/
 theorem isTN93_of_isF84 {Q : Base → Base → ℝ} (h : IsF84 Q) : IsTN93 Q := by
   obtain ⟨π, μ, κ, hμ, hκ, hpos, hπ, hQ⟩ := h
   have hR : 0 < piR π := add_pos (hpos A) (hpos G)

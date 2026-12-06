@@ -18,13 +18,24 @@ only at the lumped letters of the two sites of a pair: for species `x`, `y` and 
   site follow this chain: the probability of reaching the pair `t` from `x` is
   `lump p r ℓ (side x) t`, for every transition function of the model (a solution of the forward
   equation from the identity);
-* `pairWeight p`: the weights of CASTER-pair for the topology `ab|cd`, as ASTER implements them:
-  `(2pq - D₂(a, b))(2pq - D₁(c, d)) + (2pq - D₁(a, b))(2pq - D₂(c, d))`, with `q = 1 - p`;
+* `IsLM.lumpedRates` (`caster:pair:gene`): an LM model has the rates that `isLumpedChain` assumes,
+  with `p` the frequency of the pair `true` under its GTR frequencies and some `r > 0`;
+* `lumpPattern_eq` (`caster:pair:gene`): with these rates and a root distribution that gives the
+  pair `true` the frequency `p`, the lumped letters of the four leaves of a site have the
+  distribution `lumpPattern`;
+* `pairWeight p`: the weights of CASTER-pair for the topology `ab|cd`:
+  `(2pq - D₂(a, b))(2pq - D₁(c, d)) + (2pq - D₁(a, b))(2pq - D₂(c, d))`, with `q = 1 - p`. These
+  are the weights of ASTER's implementation, `src/sequence-pair.hpp`, function `quadPos`
+  (repository chaoszhang/ASTER, branch master, pushed 2026-06-25), with one individual per species
+  and `pq = p(1 - p)`;
 * `pair_expected_true`, `pair_expected_alt`, `pair_expected_lt` (`caster:pair:gene`): for two
   independent sites on the gene tree `ab|cd`, the expected weight of `ab|cd` is
   `8 p² q² e^{-r(ℓ_a + ℓ_b + ℓ_c + ℓ_d)}`, and those of `ac|bd` and `ad|bc` are
   `8 p² q² e^{-r(ℓ_a + ℓ_b + ℓ_c + ℓ_d + 2 ℓ_e)}`: the topology of the gene tree has the largest
-  expected weight when `ℓ_e > 0`.
+  expected weight when `ℓ_e > 0`;
+* `expectedPairWeight`, `pair_expected_LM` (`caster:pair:gene`): the same expected weights, for two
+  independent sites with the distribution `patternProb` of the four bases at the leaves
+  (`Aster/External/Zhang2025/Site.lean`), under the hypotheses of `lumpPattern_eq`.
 -/
 
 @[expose] public noncomputable section
@@ -46,8 +57,10 @@ def lumpPattern (p r ℓa ℓb ℓc ℓd ℓe : ℝ) (x : Fin 4 → Bool) : ℝ 
 /-- `D(x, y)`: the lumped letters differ. -/
 def differ (s t : Bool) : ℝ := if s = t then 0 else 1
 
-/-- **The weights of CASTER-pair for `ab|cd`**, as ASTER implements them, for the lumped letters
-`x` of the first site and `y` of the second site. -/
+/-- **The weights of CASTER-pair for `ab|cd`**, for the lumped letters `x` of the first site and `y`
+of the second site: the weights of ASTER's implementation, `src/sequence-pair.hpp`, function
+`quadPos` (repository chaoszhang/ASTER, branch master, pushed 2026-06-25), with one individual per
+species and `pq = p(1 - p)`. -/
 def pairWeight (p : ℝ) (x y : Fin 4 → Bool) : ℝ :=
   (2 * p * (1 - p) - differ (y 0) (y 1)) * (2 * p * (1 - p) - differ (x 2) (x 3)) +
     (2 * p * (1 - p) - differ (x 0) (x 1)) * (2 * p * (1 - p) - differ (y 2) (y 3))
@@ -63,6 +76,15 @@ def pairToADBC (w : (Fin 4 → Bool) → (Fin 4 → Bool) → ℝ) : (Fin 4 → 
 /-- The expected weight of a pair of independent sites on the gene tree `ab|cd`. -/
 def pairExpected (p r ℓa ℓb ℓc ℓd ℓe : ℝ) (w : (Fin 4 → Bool) → (Fin 4 → Bool) → ℝ) : ℝ :=
   ∑ x, ∑ y, lumpPattern p r ℓa ℓb ℓc ℓd ℓe x * lumpPattern p r ℓa ℓb ℓc ℓd ℓe y * w x y
+
+/-- The expected weight of a pair of independent sites on the gene tree `ab|cd`, from the four
+bases: the expected value of the weights `w` at the lumped letters of the two sites, each site with
+the distribution `patternProb π P` of the bases at the leaves `a, b, c, d`. -/
+def expectedPairWeight (π : Base → ℝ) (P : ℝ → Base → Base → ℝ) (L : Lumping)
+    (ℓa ℓb ℓc ℓd ℓe : ℝ) (w : (Fin 4 → Bool) → (Fin 4 → Bool) → ℝ) : ℝ :=
+  ∑ xa, ∑ xb, ∑ xc, ∑ xd, ∑ ya, ∑ yb, ∑ yc, ∑ yd,
+    patternProb π P ℓa ℓb ℓc ℓd ℓe xa xb xc xd * patternProb π P ℓa ℓb ℓc ℓd ℓe ya yb yc yd *
+      w ![L.side xa, L.side xb, L.side xc, L.side xd] ![L.side ya, L.side yb, L.side yc, L.side yd]
 
 /-! ### Expected weights -/
 
@@ -296,5 +318,271 @@ theorem isLumpedChain {Q : Base → Base → ℝ} {L : Lumping}
     simp only [lump] at hsplit ⊢
     cases hs : L.side x <;> simp [hs] at hsplit ⊢ <;> linarith
   · exact hfg ℓ
+
+/-! ### The lumped rates of the LM models -/
+
+/-- The base `A` is in the pair `true` of every lumping. -/
+private theorem side_A (L : Lumping) : L.side Base.A = true := by
+  cases L <;> decide
+
+/-- Every lumping has a base in the pair `false`. -/
+private theorem exists_side_false (L : Lumping) : ∃ y, L.side y = false := by
+  cases L
+  · exact ⟨Base.C, by decide⟩
+  · exact ⟨Base.G, by decide⟩
+  · exact ⟨Base.C, by decide⟩
+
+/-- The bases outside the pair `t` are those of the pair `!t`. -/
+private theorem filter_side_ne (L : Lumping) (t : Bool) :
+    univ.filter (fun z => L.side z ≠ t) = univ.filter (fun z => L.side z = !t) :=
+  filter_congr fun z _ => by cases L.side z <;> cases t <;> simp
+
+/-- **The lumped rates of an LM model** (`caster:pair:gene`). Let `Q` be an LM model for the
+lumping `L`, with GTR frequencies `π`, and `p` the frequency of the pair `true`. The total rate from
+a base into the other pair is `r (1 - p)` from the pair `true` and `r p` from the pair `false`, for
+some `r > 0`: the hypothesis `hrate` of `isLumpedChain`. Lumpability gives the total rate `a` out
+of each base of the pair `true` and `b` out of each base of the pair `false`; reversibility,
+`π x Q x z = π z Q z x`, summed over `x` in the pair `true` and `z` in the pair `false`, gives
+`p a = (1 - p) b`; and `r = a + b`. -/
+theorem IsLM.lumpedRates {L : Lumping} {Q : Base → Base → ℝ} (h : IsLM L Q) :
+    ∃ (π : Base → ℝ) (p r : ℝ), (∃ s : Base → Base → ℝ, (∀ x y, s x y = s y x) ∧
+        (∀ x y, x ≠ y → 0 < s x y) ∧ ∀ x y, x ≠ y → Q x y = s x y * π y) ∧
+      (∀ x, 0 < π x) ∧ ∑ x, π x = 1 ∧ p = ∑ x ∈ univ.filter (fun x => L.side x = true), π x ∧
+      0 < r ∧ 0 < p ∧ p < 1 ∧
+      ∀ x, ∑ z ∈ univ.filter (fun z => L.side z ≠ L.side x), Q x z =
+        if L.side x then r * (1 - p) else r * p := by
+  obtain ⟨⟨s, π, hsym, hspos, hπpos, hπ, hQ⟩, hlump⟩ := h
+  obtain ⟨y₀, hy₀⟩ := exists_side_false L
+  have hA := side_A L
+  have hy₀F : y₀ ∈ univ.filter (fun x => L.side x = false) := mem_filter.mpr ⟨mem_univ _, hy₀⟩
+  have hAT : Base.A ∈ univ.filter (fun x => L.side x = true) := mem_filter.mpr ⟨mem_univ _, hA⟩
+  -- the rates from a base into the other pair are positive
+  have hQpos : ∀ x z, L.side x ≠ L.side z → 0 < Q x z := by
+    intro x z hxz
+    have hne : x ≠ z := fun e => hxz (e ▸ rfl)
+    rw [hQ x z hne]
+    exact mul_pos (hspos x z hne) (hπpos z)
+  -- the total rates `a` out of the pair `true` and `b` out of the pair `false`
+  set a := ∑ z ∈ univ.filter (fun z => L.side z = false), Q Base.A z
+  set b := ∑ z ∈ univ.filter (fun z => L.side z = true), Q y₀ z
+  have hT : ∀ x, L.side x = true → ∑ z ∈ univ.filter (fun z => L.side z = false), Q x z = a := by
+    intro x hx
+    have := hlump x Base.A (by rw [hx, hA])
+    rw [filter_side_ne, filter_side_ne, hx, hA] at this
+    exact this
+  have hF : ∀ x, L.side x = false → ∑ z ∈ univ.filter (fun z => L.side z = true), Q x z = b := by
+    intro x hx
+    have := hlump x y₀ (by rw [hx, hy₀])
+    rw [filter_side_ne, filter_side_ne, hx, hy₀] at this
+    exact this
+  have hapos : 0 < a := sum_pos (fun z hz => hQpos _ _ (by
+    rw [hA, (mem_filter.mp hz).2]; decide)) ⟨y₀, hy₀F⟩
+  have hbpos : 0 < b := sum_pos (fun z hz => hQpos _ _ (by
+    rw [hy₀, (mem_filter.mp hz).2]; decide)) ⟨Base.A, hAT⟩
+  -- the frequencies of the two pairs
+  obtain ⟨p, hp⟩ : ∃ p, p = ∑ x ∈ univ.filter (fun x => L.side x = true), π x := ⟨_, rfl⟩
+  have hq : ∑ x ∈ univ.filter (fun x => L.side x = false), π x = 1 - p := by
+    have := sum_filter_add_sum_filter_not univ (fun x => L.side x = true) π
+    simp only [Bool.not_eq_true] at this
+    rw [hπ, ← hp] at this
+    linarith
+  have hp0 : 0 < p := hp ▸ sum_pos (fun x _ => hπpos x) ⟨Base.A, hAT⟩
+  have hp1 : 0 < 1 - p := hq ▸ sum_pos (fun x _ => hπpos x) ⟨y₀, hy₀F⟩
+  -- reversibility: the flow from the pair `true` into the pair `false` is the flow back
+  have hrev : ∑ x ∈ univ.filter (fun x => L.side x = true),
+      ∑ z ∈ univ.filter (fun z => L.side z = false), π x * Q x z =
+      ∑ x ∈ univ.filter (fun x => L.side x = false),
+        ∑ z ∈ univ.filter (fun z => L.side z = true), π x * Q x z := by
+    refine sum_comm.trans (sum_congr rfl fun z hz => sum_congr rfl fun x hx => ?_)
+    have hne : x ≠ z := by
+      intro e
+      have h₁ := (mem_filter.mp hx).2
+      rw [e, (mem_filter.mp hz).2] at h₁
+      exact absurd h₁ (by decide)
+    rw [hQ x z hne, hQ z x hne.symm, hsym]
+    ring
+  have hab : p * a = (1 - p) * b := by
+    rw [← hq, hp, sum_mul, sum_mul]
+    calc ∑ x ∈ univ.filter (fun x => L.side x = true), π x * a
+        = ∑ x ∈ univ.filter (fun x => L.side x = true),
+            ∑ z ∈ univ.filter (fun z => L.side z = false), π x * Q x z :=
+          sum_congr rfl fun x hx => by rw [← mul_sum, hT x (mem_filter.mp hx).2]
+      _ = ∑ x ∈ univ.filter (fun x => L.side x = false),
+            ∑ z ∈ univ.filter (fun z => L.side z = true), π x * Q x z := hrev
+      _ = _ := sum_congr rfl fun x hx => by rw [← mul_sum, hF x (mem_filter.mp hx).2]
+  refine ⟨π, p, a + b, ⟨s, hsym, hspos, hQ⟩, hπpos, hπ, hp, by linarith, hp0, by linarith, ?_⟩
+  intro x
+  rw [filter_side_ne]
+  cases hx : L.side x
+  · rw [Bool.not_false, hF x hx]
+    simp only [Bool.false_eq_true, ite_false]
+    linear_combination -hab
+  · rw [Bool.not_true, hT x hx]
+    simp only [ite_true]
+    linear_combination hab
+
+/-! ### The lumped letters of the four bases -/
+
+/-- A sum over the bases of a function of the pair, grouped by pair. -/
+private theorem sum_side (L : Lumping) (c : Base → ℝ) (G : Bool → ℝ) :
+    ∑ v, c v * G (L.side v) = ∑ t, (∑ v ∈ univ.filter (fun v => L.side v = t), c v) * G t := by
+  rw [← sum_fiberwise univ L.side (fun v => c v * G (L.side v))]
+  refine sum_congr rfl fun t _ => ?_
+  rw [sum_mul]
+  refine sum_congr rfl fun v hv => ?_
+  rw [(mem_filter.mp hv).2]
+
+/-- Moving the sums over the four leaves inside those over the two internal nodes. -/
+private theorem sum_leaves (Sa Sb Sc Sd : Finset Base) (c : Base → Base → ℝ)
+    (fa fb fc fd : Base → Base → ℝ) :
+    ∑ xa ∈ Sa, ∑ xb ∈ Sb, ∑ xc ∈ Sc, ∑ xd ∈ Sd, ∑ u, ∑ v,
+        c u v * fa u xa * fb u xb * fc v xc * fd v xd =
+      ∑ u, ∑ v, c u v * ((∑ xa ∈ Sa, fa u xa) * (∑ xb ∈ Sb, fb u xb) *
+        (∑ xc ∈ Sc, fc v xc) * (∑ xd ∈ Sd, fd v xd)) := by
+  have hcomm : ∀ (s : Finset Base) (G : Base → Base → Base → ℝ),
+      ∑ x ∈ s, ∑ u, ∑ v, G x u v = ∑ u, ∑ v, ∑ x ∈ s, G x u v :=
+    fun _ _ => sum_comm.trans (sum_congr rfl fun _ _ => sum_comm)
+  simp only [hcomm]
+  refine sum_congr rfl fun u _ => sum_congr rfl fun v _ => ?_
+  simp only [← mul_sum, ← sum_mul]
+  ring
+
+/-- Grouping the two internal nodes by pair. -/
+private theorem sum_nodes (L : Lumping) {p r ℓ : ℝ} (π : Base → ℝ) (Pe : Base → Base → ℝ)
+    (hπT : ∑ x ∈ univ.filter (fun x => L.side x = true), π x = p)
+    (hπF : ∑ x ∈ univ.filter (fun x => L.side x = false), π x = 1 - p)
+    (hPe : ∀ u t, ∑ v ∈ univ.filter (fun v => L.side v = t), Pe u v = lump p r ℓ (L.side u) t)
+    (H : Bool → Bool → ℝ) :
+    ∑ u, ∑ v, π u * Pe u v * H (L.side u) (L.side v) =
+      ∑ s, ∑ t, (if s then p else 1 - p) * lump p r ℓ s t * H s t := by
+  have h1 : ∀ u, ∑ v, π u * Pe u v * H (L.side u) (L.side v) =
+      π u * ∑ t, lump p r ℓ (L.side u) t * H (L.side u) t := by
+    intro u
+    simp only [mul_assoc]
+    rw [← mul_sum, sum_side L (Pe u) (H (L.side u))]
+    simp only [hPe]
+  simp only [h1]
+  rw [sum_side L π (fun s => ∑ t, lump p r ℓ s t * H s t)]
+  simp only [Fintype.sum_bool, hπT, hπF, ite_true, Bool.false_eq_true, ite_false]
+  ring
+
+/-- **The lumped letters of the four leaves follow the two-state chain** (`caster:pair:gene`). For
+rates `Q` and a transition function `P` as in `isLumpedChain`, and a root distribution `π` that
+gives the pair `true` the frequency `p`, the probability under `patternProb π P` that the lumped
+letters of the leaves `a, b, c, d` are `x` is `lumpPattern p r ℓa ℓb ℓc ℓd ℓe x`. The leaves are
+summed first, each by `isLumpedChain`, which leaves a function of the pairs of the two internal
+nodes; these are then grouped by pair, by `isLumpedChain` on the internal branch and by the
+frequencies of the pairs at the root. -/
+theorem lumpPattern_eq {Q : Base → Base → ℝ} {L : Lumping}
+    (hdiag : ∀ x, Q x x = -∑ z ∈ univ.erase x, Q x z) {p r : ℝ}
+    (hrate : ∀ x, ∑ z ∈ univ.filter (fun z => L.side z ≠ L.side x), Q x z =
+      if L.side x then r * (1 - p) else r * p)
+    (P : ℝ → Base → Base → ℝ) (h0 : ∀ x y, P 0 x y = if x = y then 1 else 0)
+    (hderiv : ∀ ℓ x y, HasDerivAt (fun t => P t x y) (∑ z, P ℓ x z * Q z y) ℓ)
+    {π : Base → ℝ} (hπT : ∑ x ∈ univ.filter (fun x => L.side x = true), π x = p)
+    (hπF : ∑ x ∈ univ.filter (fun x => L.side x = false), π x = 1 - p)
+    (ℓa ℓb ℓc ℓd ℓe : ℝ) (x : Fin 4 → Bool) :
+    ∑ xa ∈ univ.filter (fun b => L.side b = x 0), ∑ xb ∈ univ.filter (fun b => L.side b = x 1),
+      ∑ xc ∈ univ.filter (fun b => L.side b = x 2), ∑ xd ∈ univ.filter (fun b => L.side b = x 3),
+        patternProb π P ℓa ℓb ℓc ℓd ℓe xa xb xc xd = lumpPattern p r ℓa ℓb ℓc ℓd ℓe x := by
+  have hchain := isLumpedChain hdiag hrate P h0 hderiv
+  simp only [patternProb]
+  rw [sum_leaves _ _ _ _ (fun u v => π u * P ℓe u v) (P ℓa) (P ℓb) (P ℓc) (P ℓd)]
+  simp only [hchain]
+  rw [sum_nodes L π (P ℓe) hπT hπF (hchain ℓe) (fun s t =>
+    lump p r ℓa s (x 0) * lump p r ℓb s (x 1) * lump p r ℓc t (x 2) * lump p r ℓd t (x 3))]
+  refine sum_congr rfl fun s _ => sum_congr rfl fun t _ => ?_
+  ring
+
+/-- The lumped letters of four bases are `x` when each is. -/
+private theorem vec_eq_iff (a b c d : Bool) (x : Fin 4 → Bool) :
+    ![a, b, c, d] = x ↔ a = x 0 ∧ b = x 1 ∧ c = x 2 ∧ d = x 3 := by
+  constructor
+  · rintro rfl
+    simp
+  · rintro ⟨rfl, rfl, rfl, rfl⟩
+    funext i
+    fin_cases i <;> rfl
+
+/-- A sum over the bases of the four leaves with given lumped letters. -/
+private theorem sum_filter_four (L : Lumping) (x : Fin 4 → Bool)
+    (F : Base → Base → Base → Base → ℝ) :
+    ∑ xa ∈ univ.filter (fun b => L.side b = x 0), ∑ xb ∈ univ.filter (fun b => L.side b = x 1),
+      ∑ xc ∈ univ.filter (fun b => L.side b = x 2), ∑ xd ∈ univ.filter (fun b => L.side b = x 3),
+        F xa xb xc xd =
+      ∑ xa, ∑ xb, ∑ xc, ∑ xd,
+        if ![L.side xa, L.side xb, L.side xc, L.side xd] = x then F xa xb xc xd else 0 := by
+  simp only [vec_eq_iff, ite_and, sum_filter, sum_ite_irrel, sum_const_zero]
+
+/-- A sum over the bases of the four leaves of a function of their lumped letters, grouped by
+lumped letters. -/
+private theorem sum_lumped (L : Lumping) (F : Base → Base → Base → Base → ℝ)
+    (G : (Fin 4 → Bool) → ℝ) :
+    ∑ xa, ∑ xb, ∑ xc, ∑ xd, F xa xb xc xd * G ![L.side xa, L.side xb, L.side xc, L.side xd] =
+      ∑ x, (∑ xa ∈ univ.filter (fun b => L.side b = x 0),
+        ∑ xb ∈ univ.filter (fun b => L.side b = x 1),
+        ∑ xc ∈ univ.filter (fun b => L.side b = x 2),
+        ∑ xd ∈ univ.filter (fun b => L.side b = x 3), F xa xb xc xd) * G x := by
+  simp only [sum_filter_four, sum_mul]
+  symm
+  refine sum_comm.trans (sum_congr rfl fun xa _ => sum_comm.trans (sum_congr rfl fun xb _ =>
+    sum_comm.trans (sum_congr rfl fun xc _ => sum_comm.trans (sum_congr rfl fun xd _ => ?_))))
+  simp only [ite_mul, zero_mul, Fintype.sum_ite_eq]
+
+/-- The expected weight of a pair of independent sites, from the four bases, is that of their
+lumped letters. -/
+private theorem expectedPairWeight_eq {Q : Base → Base → ℝ} {L : Lumping}
+    (hdiag : ∀ x, Q x x = -∑ z ∈ univ.erase x, Q x z) {p r : ℝ}
+    (hrate : ∀ x, ∑ z ∈ univ.filter (fun z => L.side z ≠ L.side x), Q x z =
+      if L.side x then r * (1 - p) else r * p)
+    (P : ℝ → Base → Base → ℝ) (h0 : ∀ x y, P 0 x y = if x = y then 1 else 0)
+    (hderiv : ∀ ℓ x y, HasDerivAt (fun t => P t x y) (∑ z, P ℓ x z * Q z y) ℓ)
+    {π : Base → ℝ} (hπT : ∑ x ∈ univ.filter (fun x => L.side x = true), π x = p)
+    (hπF : ∑ x ∈ univ.filter (fun x => L.side x = false), π x = 1 - p)
+    (ℓa ℓb ℓc ℓd ℓe : ℝ) (w : (Fin 4 → Bool) → (Fin 4 → Bool) → ℝ) :
+    expectedPairWeight π P L ℓa ℓb ℓc ℓd ℓe w = pairExpected p r ℓa ℓb ℓc ℓd ℓe w := by
+  have hLP := lumpPattern_eq hdiag hrate P h0 hderiv hπT hπF ℓa ℓb ℓc ℓd ℓe
+  have hin : ∀ xa xb xc xd, ∑ ya, ∑ yb, ∑ yc, ∑ yd,
+      patternProb π P ℓa ℓb ℓc ℓd ℓe xa xb xc xd * patternProb π P ℓa ℓb ℓc ℓd ℓe ya yb yc yd *
+        w ![L.side xa, L.side xb, L.side xc, L.side xd]
+          ![L.side ya, L.side yb, L.side yc, L.side yd] =
+      patternProb π P ℓa ℓb ℓc ℓd ℓe xa xb xc xd * ∑ y, lumpPattern p r ℓa ℓb ℓc ℓd ℓe y *
+        w ![L.side xa, L.side xb, L.side xc, L.side xd] y := by
+    intro xa xb xc xd
+    simp only [mul_assoc, ← mul_sum]
+    rw [sum_lumped L (patternProb π P ℓa ℓb ℓc ℓd ℓe)
+      (w ![L.side xa, L.side xb, L.side xc, L.side xd])]
+    simp only [hLP]
+  simp only [expectedPairWeight, hin]
+  rw [sum_lumped L (patternProb π P ℓa ℓb ℓc ℓd ℓe)
+    (fun x => ∑ y, lumpPattern p r ℓa ℓb ℓc ℓd ℓe y * w x y)]
+  simp only [hLP, pairExpected, mul_sum, mul_assoc]
+
+/-- **CASTER-pair under an LM model, the expected weights on one gene tree**
+(`caster:pair:gene`). For rates `Q`, a transition function `P` and a root distribution `π` as in
+`lumpPattern_eq`, two independent sites on the gene tree `ab|cd`, each with the distribution
+`patternProb π P` of the four bases at the leaves, give the topology `ab|cd` the expected weight
+`8 p² q² e^{-r(ℓ_a + ℓ_b + ℓ_c + ℓ_d)}`, and `ac|bd` and `ad|bc` the expected weight
+`8 p² q² e^{-r(ℓ_a + ℓ_b + ℓ_c + ℓ_d + 2 ℓ_e)}`, with `q = 1 - p`. The weights depend on the bases
+only through their lumped letters, so the expectation regroups by lumped letters into
+`pairExpected` (`lumpPattern_eq`). For an LM model, with the root drawn from its GTR frequencies,
+`IsLM.lumpedRates` gives `hrate` and `p`. -/
+theorem pair_expected_LM {Q : Base → Base → ℝ} {L : Lumping}
+    (hdiag : ∀ x, Q x x = -∑ z ∈ univ.erase x, Q x z) {p r : ℝ}
+    (hrate : ∀ x, ∑ z ∈ univ.filter (fun z => L.side z ≠ L.side x), Q x z =
+      if L.side x then r * (1 - p) else r * p)
+    (P : ℝ → Base → Base → ℝ) (h0 : ∀ x y, P 0 x y = if x = y then 1 else 0)
+    (hderiv : ∀ ℓ x y, HasDerivAt (fun t => P t x y) (∑ z, P ℓ x z * Q z y) ℓ)
+    {π : Base → ℝ} (hπT : ∑ x ∈ univ.filter (fun x => L.side x = true), π x = p)
+    (hπF : ∑ x ∈ univ.filter (fun x => L.side x = false), π x = 1 - p)
+    (ℓa ℓb ℓc ℓd ℓe : ℝ) :
+    expectedPairWeight π P L ℓa ℓb ℓc ℓd ℓe (pairWeight p) =
+        8 * p ^ 2 * (1 - p) ^ 2 * exp (-(r * (ℓa + ℓb + ℓc + ℓd))) ∧
+      expectedPairWeight π P L ℓa ℓb ℓc ℓd ℓe (pairToACBD (pairWeight p)) =
+        8 * p ^ 2 * (1 - p) ^ 2 * exp (-(r * (ℓa + ℓb + ℓc + ℓd + 2 * ℓe))) ∧
+      expectedPairWeight π P L ℓa ℓb ℓc ℓd ℓe (pairToADBC (pairWeight p)) =
+        8 * p ^ 2 * (1 - p) ^ 2 * exp (-(r * (ℓa + ℓb + ℓc + ℓd + 2 * ℓe))) := by
+  simp only [expectedPairWeight_eq hdiag hrate P h0 hderiv hπT hπF]
+  exact ⟨pair_expected_true p r ℓa ℓb ℓc ℓd ℓe, pair_expected_alt p r ℓa ℓb ℓc ℓd ℓe⟩
 
 end External.Zhang2025
