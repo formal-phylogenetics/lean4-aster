@@ -15,6 +15,7 @@ ASTRAL's objective is the score of ASTER with the gene-tree counts as weights: t
 quartet tree is the number of gene trees that display it (`Astral.geneWeight`).
 
 * `astral_score_eq` (`aster:same-strategy`): ASTRAL's score is `quartetSupport` of these weights;
+  `astral_score_self`: on `k` copies of one binary gene tree, that tree scores `k · C(n, 4)`;
 * `astral_isQuartetConsistent` (`intro:consistent-sum`, for ASTRAL): under the multispecies
   coalescent, these weights are consistent for each quartet;
 * `astral_tendsto_optimal`: so, by the framework, maximizing ASTRAL's score is a consistent
@@ -101,6 +102,27 @@ theorem astraliv_consistency {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type
     Tendsto (fun k => P {ω | Astral.Returns (Astral.geneTrees G k ω)
       (Astral.defaultBipartitions (Astral.geneTrees G k ω)) (unroot σ.clusters)}) atTop (𝓝 1) :=
   ⟨External.Mirarab2014.thm2_exact hσ hG, External.Mirarab2014.thm2_default hσ hG⟩
+
+/-- **The score of a tree on copies of itself.** On `k` copies of one binary gene tree `T`, the tree
+`T` has ASTRAL score `k · C(n, 4)`: it displays one quartet tree on each of the `C(n, 4)` quartets,
+each displayed by the `k` gene trees. -/
+theorem astral_score_self {T : Finset (Finset X)} (hT : IsBinaryTree T) (k : ℕ) :
+    Astral.score (fun _ : Fin k => T) T = k * (Fintype.card X).choose 4 := by
+  have hw : ∀ s, Astral.geneWeight (fun _ : Fin k => T) s = if Displays T s then (k : ℝ) else 0 := by
+    intro s
+    unfold Astral.geneWeight quartetCount
+    by_cases h : Displays T s <;> simp [h]
+  rw [astral_score_eq, quartetSupport_eq_sum_quartets]
+  have hq : ∀ q ∈ univ.filter (fun q : Finset X => #q = 4),
+      (∑ s ∈ treesOn q, if Displays T s then Astral.geneWeight (fun _ : Fin k => T) s else 0) =
+        (k : ℝ) := by
+    intro q hq
+    obtain ⟨s, ⟨hs, hds⟩, huniq⟩ := hT.existsUnique_displays (mem_filter.1 hq).2
+    rw [sum_eq_single_of_mem s hs]
+    · rw [ite_eq_left hds, hw, ite_eq_left hds]
+    · intro r hr hrs
+      exact ite_eq_right fun hdr => hrs (huniq r ⟨hr, hdr⟩)
+  rw [sum_congr rfl hq, sum_const, card_quartets, nsmul_eq_mul, mul_comm]
 
 /-! ### The score without listing quartets -/
 
