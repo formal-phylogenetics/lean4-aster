@@ -11,9 +11,11 @@ How this formalization was made, from the run log and the session transcripts.
 - Procedure: the skill formalize-math-paper, version 4.8.1
   (<https://github.com/vltanh/formalize-math-paper>), with the conventions of the collection rooted
   at lean4-phylogenetics.
-- Review: no person has reviewed the proofs yet. The main agent rechecked against the sources the
-  findings of the agents that read them (the quotes behind E1, E3, E4, the figure behind E2, which
-  it read and recomputed, and a sample of the citations of the literature section).
+- Review: no person has reviewed the proofs yet. A sub-agent that did not write the formalization
+  reviewed every statement and finding against the sources; the main agent rechecked against the
+  sources the findings of the agents that read them (the quotes behind E1 to E3, CASTER's Fig. 1D,
+  which it read, with its counterexample recomputed, the numbers of C2, and a sample of the
+  citations of the literature section).
 
 ## First formalization (2026-12-05)
 
@@ -31,9 +33,9 @@ How it was made:
   the discussion; sub-agents proved one module each (the dynamic program, placement, NNI moves, the
   network of Solís-Lemus, Yang, Ané, CASTER's site weights, models and pair weights) and wrote the
   Challenge's bridge and Solution, each checking only its own file.
-- Audit: the main agent wrote the report and rechecked the findings against the sources.
-
-Figures:
+- Audit: the main agent wrote the report and rechecked the findings against the sources; an
+  independent sub-agent reviewed the statements and the findings, and its points were settled
+  before the report was completed.
 
 Figures, from the transcript of the session, from its start (2026-12-05 22:55 CST, UTC-6) to the
 commit that completes the report (2026-12-06 00:35 CST):
