@@ -409,10 +409,10 @@ used here.
   blobs (Section 10) give a weaker target that the same objective reaches.
 - **CASTER's weights.** Under the weights of ASTER's implementation the alternatives of a gene tree
   have expected weight zero under F84. Numerical checks made during this work find the same under
-  TN93 on one gene tree, which CASTER does not claim; but under TN93 the expected weight of the
-  gene tree's topology depends on how the pendant lengths split between the two cherries, not only
-  on their total as under F84, so the average over the coalescent in CASTER's proof does not carry
-  over. Under F84, JC69 and the LM models it depends on the total only (the closed forms of
+  TN93 on one gene tree, which CASTER does not claim; but under TN93 the excess of the gene tree's
+  topology over its alternatives depends on how the pendant lengths split between the two cherries,
+  not only on their total, so the average over the coalescent in CASTER's proof does not carry over.
+  Under F84, JC69 and the LM models that excess depends on the total only (the closed forms of
   Section 2), which is what that average uses. Whether weights of single sites
   or of pairs can be consistent under GTR is open (CASTER: "We were unable to find a single-site
   weighting scheme with provable guarantees under ... (GTR)").
