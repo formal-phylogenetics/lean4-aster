@@ -301,6 +301,7 @@ open scoped Classical
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
+omit [DecidableEq X] in
 /-- **The quartets** (`intro:quartets`): there are `C(n, 4)` sets of four species. -/
 theorem card_quartets :
     #(univ.filter fun q : Finset X => #q = 4) = (Fintype.card X).choose 4 := by

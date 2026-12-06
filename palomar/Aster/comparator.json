@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Aster.Challenge",
+  "solution_module": "Aster.Solution",
+  "theorem_names": [
+    "AsterChallenge.card_quartets",
+    "AsterChallenge.existsUnique_displays",
+    "AsterChallenge.quartetSupport_lt_of_dominates",
+    "AsterChallenge.tendsto_optimal",
+    "AsterChallenge.isQuartetConsistent_of_iid",
+    "AsterChallenge.aster_search",
+    "AsterChallenge.exists_isInitialTree",
+    "AsterChallenge.exists_isAsterOutput",
+    "AsterChallenge.eq_of_dominates_of_initial",
+    "AsterChallenge.score_self"
+  ],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
+  "enable_nanoda": true
+}
