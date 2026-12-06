@@ -21,6 +21,13 @@ name = "PhyloSpeciesTree"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
 rev = "c32a1e4224166fe645dc0f034291169ad5df224b"
 
+# The hub of network estimation: the concordance factors of networks along chains, for the network
+# with gene flow of Solís-Lemus, Yang, Ané 2016.
+[[require]]
+name = "PhyloNetwork"
+git = "https://github.com/formal-phylogenetics/lean4-phylo-network"
+rev = "4ed2bb0f7085acbf1326f43e2a5c582ba4566125"
+
 # ASTRAL (Mirarab et al. 2014), which this paper builds on.
 [[require]]
 name = "Astral"
