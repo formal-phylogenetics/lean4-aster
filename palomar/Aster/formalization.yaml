@@ -107,3 +107,79 @@ automation:
       models: ["claude-opus-5-5"]
       framework: "Claude Code 2.1.335 (VS Code extension, Claude Agent SDK)"
       tool_setup: "The formalize-math-paper skill, version 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and sub-agents that read the sources, proved one module each, wrote the Challenge's bridge and searched the literature."
+
+fidelity:
+  divergences: >-
+    The paper states its claims without proofs, so no proof departs from one of its proofs
+    (docs/Aster/REPORT.md, Section 7). Readings (Section 6): trees are split families; the score of
+    a tree is the total weight of the quartet trees it displays; a score consistent for each quartet
+    is a family of random weights under which each quartet tree of the species tree outweighs each
+    alternative with probability tending to one; the ASTER search is a specification over all its
+    choices (order of placement, number of initial trees, NNI moves made, ties of the dynamic
+    program), and the root of the dynamic program's rooted trees is unconstrained; CASTER's weights
+    are those of ASTER's implementation, since the F84 weights printed in CASTER's Fig. 1D are not
+    consistent (E2, with a counterexample); branch lengths count the expected redraws of a base, so
+    that rate heterogeneity changes only the lengths. The consistency claims are about a binary
+    species tree.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (claude-opus-5-5), the main session, 2026-12-05: the findings against the sources' text (the quotes behind E1, E3, E4, CASTER's Fig. 1D read and the counterexample recomputed), and a sample of the literature's citations"
+  notes: "No human has reviewed the formalization. The Challenge is compared to the Solution by Comparator."
+
+alignment:
+  namespace: "AsterChallenge"
+  statements:
+    - source: "Introduction: the C(n, 4) quartets"
+      lean: "AsterChallenge.card_quartets"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "There are C(n, 4) sets of four species."
+    - source: "Introduction: one quartet tree per quartet"
+      lean: "AsterChallenge.existsUnique_displays"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "A binary tree displays exactly one quartet tree on each set of four species, so that its score is a sum over the quartets."
+    - source: "Introduction: the summed score, its optimum"
+      lean: "AsterChallenge.quartetSupport_lt_of_dominates"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "If every quartet tree of a binary tree outweighs its alternatives, the tree has a larger score than every other binary tree."
+    - source: "Introduction: a score consistent for each quartet, summed over all quartets"
+      lean: "AsterChallenge.tendsto_optimal"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "With probability tending to one the species tree is the only binary tree of largest score."
+    - source: "Introduction: consistency for each quartet from independent units"
+      lean: "AsterChallenge.isQuartetConsistent_of_iid"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "Weights summed over independent, identically distributed units with an expected gap for each quartet are consistent for each quartet."
+    - source: "Section ASTER: the search (placement, NNI moves, dynamic program)"
+      lean: "AsterChallenge.aster_search"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "An output of the search is a binary tree drawing its tripartitions from the initial trees, optimal among such trees, at least as good as each initial tree."
+    - source: "Section ASTER: initial trees from any order"
+      lean: "AsterChallenge.exists_isInitialTree"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "Greedy placement in any order of the species, followed by improving NNI moves until none improves, gives an initial tree."
+    - source: "Section ASTER: the search runs"
+      lean: "AsterChallenge.exists_isAsterOutput"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "For every number of initial trees there is an output."
+    - source: "Section ASTER: the search and a dominant tree"
+      lean: "AsterChallenge.eq_of_dominates_of_initial"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "If the quartet trees of a binary tree dominate and it is one of the initial trees, the dynamic program returns it."
+    - source: "ASTRAL's score on identical gene trees"
+      lean: "AsterChallenge.score_self"
+      module: "Aster.Challenge"
+      status: "proved"
+      note: "On k copies of a binary gene tree, the tree has score k C(n, 4); ties the Challenge's definitions of displays and of the score to their meaning."
+
+acknowledgements: "Built on Lean 4, Mathlib, lean4-phylogenetics, lean4-phylo-network, lean4-astral and lean4-allman2011. The formalization follows the paper by C. Zhang, R. Nielsen and S. Mirarab, and the sources it cites."
