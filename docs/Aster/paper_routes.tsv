@@ -1,0 +1,49 @@
+# The routes of ASTER (Zhang, Nielsen, Mirarab, Mol. Biol. Evol. 42(8) msaf172, 2025), and of the
+# results of other works that it cites: which results each claim rests on.
+# Columns: label, environment, the paper proves it (1/0), results used.
+# The paper is a Brief Communication with no numbered results and no proofs: every row is a claim of
+# its running text, stated without proof (0), with the label assigned here and named in the
+# docstrings of the Lean results. The results it rests on are those the paper attributes it to.
+# Rows prefixed with another repository's id are results of that repository restated in
+# Aster/External/ (CONVENTIONS, Section 6); rows prefixed with a source's key are cited results
+# formalized here.
+intro:quartets	claim	0
+intro:allman	claim	0	astral:thm2:quartet
+intro:consistent-sum	claim	0	intro:quartets,astral:thm2:quartet,astral:thm2,caster:thm1
+intro:no-enumeration	claim	0	astral:supp:W,astral:final-score
+aster:same-strategy	claim	0	intro:consistent-sum
+aster:objective	definition	0
+aster:placement	claim	0
+aster:nni	claim	0
+aster:dp	claim	0
+aster:dac	claim	0
+astraliv:consistency	claim	0	astral:thm2
+astraliv:multi	claim	0
+astraliv:linear	claim	0
+wastral:weights	claim	0
+astralpro:score	claim	0
+astralpro:aster	claim	0
+astralpro:single-copy	claim	0
+astralpro:polytomies	claim	0
+caster:quartet-sum	claim	0
+caster:consistent	claim	0	caster:thm1
+caster:site	claim	0	caster:thm1
+caster:pair	claim	0	caster:models
+caster:general	claim	0	caster:models
+disc:central	claim	0	astral:thm2:quartet
+disc:gene-flow	claim	0	solislemus2016:anomaly
+# Results of lean4-astral (Mirarab et al. 2014), restated in Aster/External/Mirarab2014/.
+astral:thm2:quartet	claim	0
+astral:thm2	theorem	0
+astral:supp:W	claim	0
+astral:final-score	claim	0
+# Solís-Lemus, Yang, Ané 2016, formalized in Aster/External/SolisLemus2016/: the concordance factors
+# of their Fig. 1 network (pp. 4-5, from Solís-Lemus and Ané 2016) and the anomaly of Table 1.
+solislemus2016:cf	claim	0
+solislemus2016:anomaly	claim	0	solislemus2016:cf
+# Zhang, Nielsen, Mirarab 2025 (CASTER), formalized in Aster/External/Zhang2025/: the expected
+# site-pattern weights on one gene tree (the step of the proof of Theorem 1 without deep
+# coalescence), the models, and Theorem 1.
+caster:site:gene	claim	0
+caster:models	claim	0
+caster:thm1	theorem	0	caster:site:gene

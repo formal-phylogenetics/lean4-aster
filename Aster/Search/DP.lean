@@ -607,7 +607,8 @@ theorem aster_dp {r : ℕ} (𝒮 : Fin r → Finset (Finset X)) (h𝒮 : ∀ i, 
 such an output. -/
 theorem isTripTraceback_asterDP {r : ℕ} (𝒮 : Fin r → Finset (Finset X))
     (h𝒮 : ∀ i, IsBinaryTree (𝒮 i)) (hr : 0 < r) :
-    IsTripTraceback w (initialTripartitions 𝒮) univ (tripTrace w (initialTripartitions 𝒮) univ) := by
+    IsTripTraceback w (initialTripartitions 𝒮) univ
+      (tripTrace w (initialTripartitions 𝒮) univ) := by
   obtain ⟨H, hH, -⟩ := IsBinaryTree.exists_isTripTree (h𝒮 ⟨0, hr⟩)
     (tripartitions_subset_initialTripartitions 𝒮 ⟨0, hr⟩)
   exact isTripTraceback_tripTrace w _ (tripValue_ne_bot_iff.2 ⟨H, hH⟩)

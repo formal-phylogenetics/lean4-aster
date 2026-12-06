@@ -12,9 +12,9 @@ Supplementary Material, Section 1. Formalized in lean4-astral (namespace `Astral
 repository requires; each statement below is proved from its theorem there.
 
 * `thm2_quartet` (`astral:thm2:quartet`): under the multispecies coalescent on a binary species
-  tree, each quartet tree of the species tree is strictly more probable, as the quartet tree of a gene
-  tree, than either alternative (Degnan 2013, through Allman, Degnan, Rhodes 2011). This is "the
-  central theorem underpinning" the ASTER tools;
+  tree, each quartet tree of the species tree is strictly more probable, as the quartet tree of a
+  gene tree, than either alternative (Degnan 2013, through Allman, Degnan, Rhodes 2011). This is
+  "the central theorem underpinning" the ASTER tools;
 * `thm2_margin` (`astral:thm2:quartet`): almost surely, for all large `k`, each quartet tree of the
   species tree is displayed by more of the first `k` gene trees than either alternative;
 * `thm2_exact`, `thm2_default` (`astral:thm2`): ASTRAL, run exactly or in default mode, is a
@@ -50,7 +50,8 @@ theorem thm2_margin {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type*} [Measu
     (hG : Astral.IsMSCSample σ P G) :
     ∀ᵐ ω ∂P, ∀ᶠ k in atTop, ∀ s r : QuartetTree X, Displays (unroot σ.clusters) s →
       r ∈ s.alternatives →
-        Astral.geneWeight (Astral.geneTrees G k ω) r < Astral.geneWeight (Astral.geneTrees G k ω) s :=
+        Astral.geneWeight (Astral.geneTrees G k ω) r <
+          Astral.geneWeight (Astral.geneTrees G k ω) s :=
   Astral.ae_eventually_margin hσ hG
 
 /-- **Theorem 2 of ASTRAL, the exact version** (`astral:thm2`). ASTRAL run exactly is a

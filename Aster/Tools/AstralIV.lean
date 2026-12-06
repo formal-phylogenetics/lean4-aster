@@ -65,8 +65,8 @@ theorem measurable_geneWeight_geneTrees {σ : SpeciesTree X} {Ω : Type*} [Measu
   rw [e]
   exact Finset.measurable_sum _ fun i _ => measurable_const.indicator (hset i)
 
-/-- **ASTRAL's score is consistent for each quartet** (`intro:consistent-sum`, for ASTRAL). Under the
-multispecies coalescent on a binary species tree, each quartet tree of the species tree is, with
+/-- **ASTRAL's score is consistent for each quartet** (`intro:consistent-sum`, for ASTRAL). Under
+the multispecies coalescent on a binary species tree, each quartet tree of the species tree is, with
 probability tending to one, displayed by more gene trees than either alternative
 (`External.Mirarab2014.thm2_margin`, from the four-taxon theorem of Allman, Degnan, Rhodes 2011 and
 Degnan 2013). -/
@@ -108,7 +108,8 @@ theorem astraliv_consistency {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω : Type
 each displayed by the `k` gene trees. -/
 theorem astral_score_self {T : Finset (Finset X)} (hT : IsBinaryTree T) (k : ℕ) :
     Astral.score (fun _ : Fin k => T) T = k * (Fintype.card X).choose 4 := by
-  have hw : ∀ s, Astral.geneWeight (fun _ : Fin k => T) s = if Displays T s then (k : ℝ) else 0 := by
+  have hw : ∀ s, Astral.geneWeight (fun _ : Fin k => T) s =
+      if Displays T s then (k : ℝ) else 0 := by
     intro s
     unfold Astral.geneWeight quartetCount
     by_cases h : Displays T s <;> simp [h]
@@ -127,10 +128,10 @@ theorem astral_score_self {T : Finset (Finset X)} (hT : IsBinaryTree T) (k : ℕ
 /-! ### The score without listing quartets -/
 
 /-- **The score from the nodes of the tree** (`intro:no-enumeration`; Zhang and Mirarab 2022b,
-"Optimization Algorithm": `W(S, G) = ½ ∑_{A|B|C ∈ T_S} W(A|B|C, G)`). For any weights, twice the score
-of a binary tree is the sum, over its nodes, of the weights `W(A|B|C)` of their tripartitions, in a
-binary rooting `H` of the tree whose node `U` (other than the root) has children `l U`, `r U` and
-tripartition `(l U | r U | S - U)`. `Phylogenetics.IsBinaryTree.exists_two_mul_quartetSupport`
+"Optimization Algorithm": `W(S, G) = ½ ∑_{A|B|C ∈ T_S} W(A|B|C, G)`). For any weights, twice the
+score of a binary tree is the sum, over its nodes, of the weights `W(A|B|C)` of their tripartitions,
+in a binary rooting `H` of the tree whose node `U` (other than the root) has children `l U`, `r U`
+and tripartition `(l U | r U | S - U)`. `Phylogenetics.IsBinaryTree.exists_two_mul_quartetSupport`
 (Mirarab et al. 2014, Section 2: each quartet tree "is associated to exactly two nodes"). -/
 theorem two_mul_quartetSupport_eq_sum_nodes {T : Finset (Finset X)} (hT : IsBinaryTree T)
     (w : QuartetTree X → ℝ) :
@@ -140,17 +141,18 @@ theorem two_mul_quartetSupport_eq_sum_nodes {T : Finset (Finset X)} (hT : IsBina
         ∑ U ∈ H.filter (fun U => 2 ≤ #U ∧ U ≠ univ), tripartitionWeight w (l U) (r U) Uᶜ :=
   hT.exists_two_mul_quartetSupport w
 
-/-- **ASTRAL's score without listing quartets** (`intro:no-enumeration`). For binary gene trees and a
-binary tree `T`, twice ASTRAL's score of `T` is the sum, over the nodes of `T` with tripartition
-`N = (A₁|A₂|A₃)` and the nodes `M` of the gene trees, of `QI(N, M)`, a polynomial in the sizes of the
-intersections of the parts of `N` and `M` (`External.Mirarab2014.supp_W`). -/
+/-- **ASTRAL's score without listing quartets** (`intro:no-enumeration`). For binary gene trees and
+a binary tree `T`, twice ASTRAL's score of `T` is the sum, over the nodes of `T` with tripartition
+`N = (A₁|A₂|A₃)` and the nodes `M` of the gene trees, of `QI(N, M)`, a polynomial in the sizes of
+the intersections of the parts of `N` and `M` (`External.Mirarab2014.supp_W`). -/
 theorem astral_score_from_gene_tree_nodes {k : ℕ} (𝒯 : Fin k → Finset (Finset X))
     (h𝒯 : ∀ i, IsBinaryTree (𝒯 i)) {T : Finset (Finset X)} (hT : IsBinaryTree T) :
     ∃ (H : Finset (Finset X)) (l r : Finset X → Finset X), IsHierarchy H ∧ unroot H = T ∧
       (∀ U ∈ H, 2 ≤ #U → l U ≠ r U ∧ childClusters H U = {l U, r U}) ∧
       2 * Astral.score 𝒯 T = ∑ U ∈ H.filter (fun U => 2 ≤ #U ∧ U ≠ univ),
         ∑ i, ∑ P ∈ Astral.vertices (𝒯 i), (Astral.qiNode (l U) (r U) Uᶜ P : ℝ) := by
-  obtain ⟨H, l, r, hH, hHT, hlr, hsum⟩ := two_mul_quartetSupport_eq_sum_nodes hT (Astral.geneWeight 𝒯)
+  obtain ⟨H, l, r, hH, hHT, hlr, hsum⟩ :=
+    two_mul_quartetSupport_eq_sum_nodes hT (Astral.geneWeight 𝒯)
   refine ⟨H, l, r, hH, hHT, hlr, ?_⟩
   rw [astral_score_eq, hsum]
   refine sum_congr rfl fun U hU => ?_

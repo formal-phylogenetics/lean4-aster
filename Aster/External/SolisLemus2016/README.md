@@ -55,14 +55,14 @@ How the Lean forms relate to the paper's:
   `t4`, `t5`), nonnegative lengths on the hybrid arcs (`t2`, `t3`, so `t3 = 0` is allowed), and
   `0 < γ < 1`. The paper states the formula without a range.
 * **`ρ = 0` is the paper's independent inheritance.** The network multispecies coalescent of
-  lean4-phylogenetics (`Phylogenetics.geneTreeDist`) has an inheritance correlation `ρ`: the
+  lean4-phylogenetics ([`Phylogenetics.geneTreeDist`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/3fcabfd7d191990dda268b0b3968d945b65eb59a/Phylogenetics/NMSC/Defs.lean#L94)) has an inheritance correlation `ρ`: the
   lineages at a reticulation choose parents by a Pólya urn, independently at `ρ = 0`, which is the
   model of Yu et al. that the paper uses, and all together at `ρ = 1`, which is Kubatko's model of
   the Discussion.
 * **The concordance factor** of a quartet tree is the probability that a gene tree displays it,
   `nmscCF`. It is, by definition, `displayCF (geneTreeDist cycleNet θ ρ) unroot`
   (`displayCF_eq_nmscCF`), the form in which lean4-astral states the consistency of ASTRAL
-  (`Astral.Approach.Theorem2`), so `anomaly_displayCF` states the anomaly in that form.
+  ([`Astral.Approach.Theorem2`](https://github.com/formal-phylogenetics/lean4-astral/blob/c11115348625d6d5ef6ddac4ccaf24526cc93424/Astral/Approach/Theorem2.lean)), so `anomaly_displayCF` states the anomaly in that form.
 * **The major tree** is the tree displayed by `majorChoice`, the parent choice that keeps `hx` at
   the reticulation (`RootedNetwork.displayedSides`); under `slMetric`, `hx` has inheritance
   `7/10 > 1/2` (`majorChoice_h`). The other displayed tree, which keeps `hy`, also displays
@@ -72,7 +72,7 @@ How the Lean forms relate to the paper's:
 ## The argument
 
 1. **The concordance factor, from the coalescent.** `nmscCF_cycleNet_abcd` follows the lineages
-   from the taxa to the root with the chain of `PhyloNetwork.NMSCChain`. The computation is that
+   from the taxa to the root with the chain of [`PhyloNetwork.NMSCChain`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/4ed2bb0f7085acbf1326f43e2a5c582ba4566125/PhyloNetwork/NMSCChain.lean). The computation is that
    of lean4-ectoblob's `Ectoblob.Remark33Counterexample` for the same network, adapted here; the
    formula's published form, for every `ρ`, is Example 1 of Ané, Fogg, Allman, Baños, Rhodes,
    J. Math. Biol. 88 (2024). The lineages of `A` and `B` coalesce on `cut` with

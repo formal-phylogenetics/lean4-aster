@@ -1,0 +1,109 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "ASTER: A Package for Large-Scale Phylogenomic Reconstructions"
+  description: >-
+    A formalization, in progress, of C. Zhang, R. Nielsen and S. Mirarab, "ASTER: A Package for
+    Large-Scale Phylogenomic Reconstructions", Molecular Biology and Evolution 42(8) (2025)
+    msaf172. ASTER gathers the quartet-based species tree methods of the ASTRAL family (ASTRAL-IV,
+    weighted ASTRAL, ASTRAL-Pro 3, CASTER, WASTER): each weights the quartet trees by a score
+    consistent for each quartet and looks for the tree of largest total weight, with one search of
+    greedy placement, nearest-neighbor interchanges and a dynamic program over tripartitions.
+
+
+    Proved: a score consistent for each quartet, summed over all quartets, gives a statistically
+    consistent estimator, and weights summed over independent units with an expected gap are
+    consistent for each quartet; the guarantees of the search (the dynamic program returns a tree
+    optimal among those drawing their tripartitions from the initial trees, placement and NNI moves
+    keep trees binary, the moves stop, the search runs from any order of the species); ASTRAL's
+    and CASTER's scores in the framework; the four-taxon theorem of the multispecies coalescent and
+    its failure under gene flow (Solís-Lemus, Yang, Ané 2016, at their parameters); CASTER's
+    substitution models and the expected site and pair weights on one gene tree under F84, JC69 and
+    the lumpable models, with a counterexample to the F84 weights as printed in CASTER's Fig. 1D.
+  authors:
+    - "The-Anh Vu-Le"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "The-Anh Vu-Le"
+
+classification:
+  arxiv: ["q-bio.PE", "math.PR", "cs.DS"]
+  msc2020: ["92D15", "60J90", "62F12", "05C05"]
+
+sources:
+  - title: "ASTER: A Package for Large-Scale Phylogenomic Reconstructions"
+    authors:
+      - "Chao Zhang"
+      - "Rasmus Nielsen"
+      - "Siavash Mirarab"
+    id: "doi:10.1093/molbev/msaf172"
+    type: "article"
+    location: "Molecular Biology and Evolution 42(8) (2025) msaf172, https://doi.org/10.1093/molbev/msaf172"
+    relationship: "formalizes"
+    author_endorsement: "not-contacted"
+  - title: "ASTRAL: genome-scale coalescent-based species tree estimation"
+    authors:
+      - "S. Mirarab"
+      - "R. Reaz"
+      - "Md. S. Bayzid"
+      - "T. Zimmermann"
+      - "M. S. Swenson"
+      - "T. Warnow"
+    type: "article"
+    location: "Bioinformatics 30(17) (2014) i541-i548, https://doi.org/10.1093/bioinformatics/btu462"
+    relationship: "background"
+    note: "Theorem 2 (consistency), the four-taxon theorem behind it, and the weights of tripartitions. Restated in Aster/External/Mirarab2014 and proved from lean4-astral."
+  - title: "Inconsistency of species tree methods under gene flow"
+    authors:
+      - "Claudia Solís-Lemus"
+      - "Mengyao Yang"
+      - "Cécile Ané"
+    type: "article"
+    location: "Systematic Biology 65(5) (2016) 843-851, https://doi.org/10.1093/sysbio/syw030"
+    relationship: "background"
+    note: "The concordance factors of the network of their Fig. 1 and the anomaly of their Table 1. Stated and proved in Aster/External/SolisLemus2016 under the network multispecies coalescent of lean4-phylogenetics."
+  - title: "CASTER: Direct species tree inference from whole-genome alignments"
+    authors:
+      - "Chao Zhang"
+      - "Rasmus Nielsen"
+      - "Siavash Mirarab"
+    type: "article"
+    location: "Science 387 (2025) eadk9688, https://doi.org/10.1126/science.adk9688"
+    relationship: "background"
+    note: "The substitution models and the expected site and pair weights on one gene tree (the step of Theorem 1 without deep coalescence), with the weights of ASTER's implementation. Stated and proved in Aster/External/Zhang2025. The average over the multispecies coalescent is not formalized."
+
+related_formalizations:
+  - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
+    relationship: "dependency"
+    note: "Trees as split families, quartet trees and their scores, ASTRAL's dynamic program, the multispecies coalescent and the network multispecies coalescent."
+  - id: "https://github.com/formal-phylogenetics/lean4-astral"
+    relationship: "dependency"
+    note: "The formalization of ASTRAL (Mirarab et al. 2014), whose theorems prove the results of ASTRAL that the paper restates."
+  - id: "https://github.com/formal-phylogenetics/lean4-allman2011"
+    relationship: "dependency"
+    note: "The four-taxon gene tree probabilities of Allman, Degnan and Rhodes 2011, through lean4-astral."
+  - id: "https://github.com/formal-phylogenetics/lean4-phylo-network"
+    relationship: "dependency"
+    note: "Concordance factors of networks along chains, for the network of Solís-Lemus, Yang and Ané 2016."
+
+status:
+  scope: >-
+    The paper states its mathematics without proofs. Formalized and proved: the framework that
+    connects the tools, the guarantees of the ASTER search as a specification over all its choices,
+    ASTRAL's and CASTER's scores in the framework, the four-taxon theorem and its failure under
+    gene flow, CASTER's models and its weights on one gene tree. Not formalized yet: the results of
+    wASTRAL, ASTRAL-Pro, ASTRAL-Pro 2, ASTRAL-III and ASTRAL-multi that the paper restates (left to
+    the repositories of the collection that formalize those papers), and the average over the
+    multispecies coalescent in CASTER's Theorem 1, which needs the coalescent with branch lengths.
+    Timings, recommendations and software features are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["claude-opus-5-5"]
+      framework: "Claude Code 2.1.335 (VS Code extension, Claude Agent SDK)"
+      tool_setup: "The formalize-math-paper skill, version 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and sub-agents that read the sources, proved one module each, wrote the Challenge's bridge and searched the literature."

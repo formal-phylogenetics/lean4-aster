@@ -345,9 +345,9 @@ private theorem eq_or_eq_of_union_mem {T : Finset (Finset X)} (hT : IsSplitFamil
     · exact disjoint_left.1 hQP h1 hp
     · exact disjoint_left.1 hPC hp h1
 
-/-- **An NNI move keeps a tree binary.** -/
-theorem _root_.Phylogenetics.IsBinaryTree.nni {T : Finset (Finset X)} (hT : IsBinaryTree T) {A B C D : Finset X}
-    (h : IsNNIQuad T A B C D) : IsBinaryTree (nni T A B C D) := by
+/-- **An NNI move keeps a tree binary** (`aster:nni`). -/
+theorem _root_.Phylogenetics.IsBinaryTree.nni {T : Finset (Finset X)} (hT : IsBinaryTree T)
+    {A B C D : Finset X} (h : IsNNIQuad T A B C D) : IsBinaryTree (nni T A B C D) := by
   have hU : IsUnrootedTree T := by
     obtain ⟨H, hH, hHT, -⟩ := hT
     exact ⟨H, hH, hHT⟩
@@ -425,7 +425,8 @@ theorem _root_.Phylogenetics.IsBinaryTree.nni {T : Finset (Finset X)} (hT : IsBi
     · exact ⟨B, hB', D, hD', h.disjoint_BD, rfl⟩
     · obtain ⟨P, hP, Q, hQ, hPQ, rfl⟩ := exists_split_of_isBinaryTree hT hS' h2S
       have key : ∀ P Q, Q ∈ T → Disjoint P Q → (P = A ∪ B ∨ P = C ∪ D) → P ∪ Q ∈ T →
-          ∃ P' ∈ Aster.nni T A B C D, ∃ Q' ∈ Aster.nni T A B C D, Disjoint P' Q' ∧ P' ∪ Q' = P ∪ Q := by
+          ∃ P' ∈ Aster.nni T A B C D, ∃ Q' ∈ Aster.nni T A B C D,
+            Disjoint P' Q' ∧ P' ∪ Q' = P ∪ Q := by
         intro P Q hQ hPQ hPe hPQT
         rcases hPe with rfl | rfl
         · rcases eq_or_eq_of_union_mem hS h.mem_C h.mem_D (hA.mono subset_union_left)
@@ -505,14 +506,14 @@ theorem IsNNIImprovement.isBinaryTree {w : QuartetTree X → ℝ} {T T' : Finset
   | refl => exact hT
   | tail _ hstep ih => exact IsNNI.isBinaryTree ih hstep.1
 
-/-- **Improving never lowers the score.** -/
+/-- **Improving never lowers the score** (`aster:nni`). -/
 theorem IsNNIImprovement.le {w : QuartetTree X → ℝ} {T T' : Finset (Finset X)}
     (h : IsNNIImprovement w T T') : quartetSupport w T ≤ quartetSupport w T' := by
   induction h with
   | refl => exact le_rfl
   | tail _ hstep ih => exact ih.trans hstep.2.le
 
-/-- **Improvement stops.** There is no infinite chain of improving moves. -/
+/-- **Improvement stops** (`aster:nni`). There is no infinite chain of improving moves. -/
 theorem wellFounded_nniStep (w : QuartetTree X → ℝ) :
     WellFounded fun T' T : Finset (Finset X) => NNIStep w T T' := by
   -- each step raises the score, and there are finitely many families of sides

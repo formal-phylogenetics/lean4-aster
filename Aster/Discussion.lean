@@ -31,8 +31,8 @@ namespace Aster
 open Finset Phylogenetics
 
 /-- **The central theorem** (`disc:central`): under the multispecies coalescent on a binary species
-tree `σ`, each quartet tree `s` of `σ` is strictly more probable, as the quartet tree of a gene tree,
-than either alternative `r` on its four species. -/
+tree `σ`, each quartet tree `s` of `σ` is strictly more probable, as the quartet tree of a gene
+tree, than either alternative `r` on its four species. -/
 theorem central_theorem {X : Type*} [Fintype X] [DecidableEq X] {σ : SpeciesTree X}
     (hσ : σ.IsBinary) {s r : QuartetTree X} (hs : Displays (unroot σ.clusters) s)
     (hr : r ∈ s.alternatives) :

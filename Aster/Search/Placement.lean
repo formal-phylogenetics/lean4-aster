@@ -18,8 +18,8 @@ some cluster (the two edges below the root are one edge of the unrooted tree).
 
 * `place R U i`: the species `i` placed on the edge above the cluster `U` (above the root when `U`
   is the whole tree): a new node joins `U` and the leaf `i`;
-* `IsBinaryClusterTree.place`: placing a new species on any edge of a binary tree gives a binary tree
-  on one more species;
+* `IsBinaryClusterTree.place`: placing a new species on any edge of a binary tree gives a binary
+  tree on one more species;
 * `subScore w Y R`: the score of a tree on the species `Y`, the total weight of the quartet trees on
   species of `Y` that it displays; on all the species it is the score of the unrooted tree
   (`subScore_univ`);
@@ -74,10 +74,11 @@ private theorem _root_.Phylogenetics.IsBinaryClusterTree.place_self {Y : Finset 
   conv_lhs => rw [← insert_erase hY, image_insert, ite_eq_left (Subset.refl Y),
     image_eq_self_of_forall i h', insert_comm Y (insert i Y), insert_erase hY, insert_comm]
 
-/-- **Placement keeps the tree binary.** Placing a species `i` not yet in the binary tree `R` on the
-species `Y`, on the edge above any of its clusters, gives a binary tree on `Y` and `i`. -/
-theorem _root_.Phylogenetics.IsBinaryClusterTree.place {Y U : Finset X} {R : Finset (Finset X)} {i : X}
-    (hR : IsBinaryClusterTree univ Y R) (hU : U ∈ R) (hi : i ∉ Y) :
+/-- **Placement keeps the tree binary** (`aster:placement`). Placing a species `i` not yet in the
+binary tree `R` on the species `Y`, on the edge above any of its clusters, gives a binary tree on
+`Y` and `i`. -/
+theorem _root_.Phylogenetics.IsBinaryClusterTree.place {Y U : Finset X} {R : Finset (Finset X)}
+    {i : X} (hR : IsBinaryClusterTree univ Y R) (hU : U ∈ R) (hi : i ∉ Y) :
     IsBinaryClusterTree univ (insert i Y) (place R U i) := by
   induction hR generalizing U with
   | leaf x =>
@@ -117,8 +118,8 @@ theorem _root_.Phylogenetics.IsBinaryClusterTree.place {Y U : Finset X} {R : Fin
 
 /-! ### The score of a tree on some of the species -/
 
-/-- The score of the rooted tree `R` on the species `Y`: the total weight of the quartet trees on four
-species of `Y` that it displays, those with one cherry the trace of a cluster of `R`. -/
+/-- The score of the rooted tree `R` on the species `Y`: the total weight of the quartet trees on
+four species of `Y` that it displays, those with one cherry the trace of a cluster of `R`. -/
 def subScore (w : QuartetTree X → ℝ) (Y : Finset X) (R : Finset (Finset X)) : ℝ :=
   ∑ s, if s.taxa ⊆ Y ∧ ∃ V ∈ R, V ∩ s.taxa ∈ s.val then w s else 0
 
@@ -174,7 +175,7 @@ theorem IsGreedyTree.toFinset_eq {w : QuartetTree X → ℝ} {l : List X} {Y : F
     rw [← hl]
     exact List.mem_toFinset.2 h
 
-/-- **Sequential placement produces binary trees.** -/
+/-- **Sequential placement produces binary trees** (`aster:placement`). -/
 theorem IsGreedyTree.isBinaryClusterTree {w : QuartetTree X → ℝ} {l : List X} {Y : Finset X}
     {R : Finset (Finset X)} (h : IsGreedyTree w l Y R) : IsBinaryClusterTree univ Y R := by
   induction h with
@@ -183,8 +184,8 @@ theorem IsGreedyTree.isBinaryClusterTree {w : QuartetTree X → ℝ} {l : List X
     obtain ⟨U, hU, rfl, -⟩ := hp
     exact ih.place hU hi
 
-/-- **Sequential placement can run in any order.** For every nonempty list of distinct species,
-greedy placement in its order produces a tree on its species. -/
+/-- **Sequential placement can run in any order** (`aster:placement`). For every nonempty list of
+distinct species, greedy placement in its order produces a tree on its species. -/
 theorem exists_isGreedyTree (w : QuartetTree X → ℝ) {l : List X} (hl : l ≠ []) (hnd : l.Nodup) :
     ∃ R, IsGreedyTree w l l.toFinset R := by
   induction l with
