@@ -105,8 +105,10 @@ automation:
   methods:
     - method: "agent"
       models: ["claude-opus-5-5"]
-      framework: "Claude Code 2.1.335 (VS Code extension, Claude Agent SDK)"
+      framework: "Claude Code 2.1.337 (VS Code extension, Claude Agent SDK)"
       tool_setup: "The formalize-math-paper skill, version 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and sub-agents that read the sources, proved one module each, wrote the Challenge's bridge and searched the literature."
+      cost:
+        wall_time: "1.66 hours elapsed (2026-12-05 22:55 to 2026-12-06 00:35 UTC-6) to the audited formalization; 3.8 hours of sub-agent working time (16 sub-agents, at most 5 at once); tokens: 1.73 M output, 4.40 M input, 290 M cache reads"
 
 fidelity:
   divergences: >-
