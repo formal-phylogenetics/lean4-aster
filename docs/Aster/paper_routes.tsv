@@ -9,7 +9,7 @@
 # formalized here.
 intro:quartets	claim	0
 intro:consistent-sum	claim	0	intro:quartets,astral:thm2:quartet,astral:thm2,caster:thm1,wastral:thm:1,wastral:rem:1,wastral:rem:2,astral-pro:thm2,astral-pro:thm2:returns,astral-pro:sc:msc
-intro:no-enumeration	claim	0	astral:supp:W,astral-pro:lemma4
+intro:no-enumeration	claim	0	astral:supp:W,astral-pro:lemma4,caster:supp:S7,caster:supp:S9
 aster:same-strategy	claim	0	intro:consistent-sum,wastral:hybrid:special,wastral:disc:nphard,wastral:thm:4
 aster:placement	claim	0	wastral:thm:3
 aster:nni	claim	0
@@ -24,10 +24,10 @@ astralpro:aster	claim	0	aster:dp
 astralpro:single-copy	claim	0	astral-pro:sc:reduce,astral-pro:claim2
 astralpro:polytomies	claim	0	astral-ii:poly:intact
 sec-caster:quartet-sum	claim	0
-sec-caster:consistent	claim	0	caster:thm1
-sec-caster:site	claim	0	caster:thm1
-sec-caster:pair	claim	0	caster:models
-sec-caster:general	claim	0	caster:models
+sec-caster:consistent	claim	0	caster:thm1,caster:prop1,caster:prop2
+sec-caster:site	claim	0	caster:thm1,caster:supp:multi-site
+sec-caster:pair	claim	0	caster:thm1,caster:main:lm1-tn93
+sec-caster:general	claim	0	caster:main:lm1-tn93,caster:main:lm-seven
 # disc:central is also the "theoretical advantages (Allman et al. 2011)" of the introduction.
 disc:central	claim	0	astral:thm2:quartet
 disc:gene-flow	claim	0	solislemus2016:anomaly
@@ -39,15 +39,24 @@ astral:supp:W	claim	0
 # of their Fig. 1 network (pp. 4-5, from Solís-Lemus and Ané 2016) and the anomaly of Table 1.
 solislemus2016:cf	claim	0
 solislemus2016:anomaly	claim	0	solislemus2016:cf
-# Zhang, Nielsen, Mirarab 2025 (CASTER), formalized in Aster/External/Zhang2025/: the expected
-# site-pattern weights on one gene tree (the step of the proof of Theorem 1 without deep
-# coalescence), the models, and Theorem 1.
-caster:site:gene	claim	0
-caster:pair:gene	claim	0
-caster:models	claim	0
-# caster:thm1 has no Lean declaration: the step that averages over the multispecies coalescent is not
-# formalized (the report, Section 9).
-caster:thm1	theorem	0	caster:site:gene,caster:pair:gene
+# Results of lean4-caster (Zhang, Nielsen, Mirarab 2025, CASTER), restated in
+# Aster/External/Zhang2025/ (Theorem1, Scoring, Parameters) and proved from it. The statements of
+# Site.lean, Pair.lean and Models.lean carry the labels of the claims of CASTER they state, and are
+# proved here by this repository's own arguments.
+caster:prop2	proposition	0
+caster:lem1	lemma	0
+caster:supp:lm23-lumpable	claim	0
+caster:main:lm1-tn93	claim	0
+caster:main:f81-k81	claim	0
+caster:main:lm-seven	claim	0
+caster:supp:lm1-params	claim	0
+caster:prop1	proposition	0	caster:prop2
+caster:thm1	theorem	0	caster:prop1
+caster:supp:multi-site	claim	0	caster:thm1
+caster:supp:S7	claim	0
+caster:supp:S8	claim	0
+caster:supp:S9	claim	0
+caster:supp:S10	claim	0
 # Results of lean4-wastral (Zhang, Mirarab 2022b), restated in Aster/External/ZhangMirarab2022b/.
 wastral:hybrid:special	claim	0
 wastral:disc:nphard	claim	0

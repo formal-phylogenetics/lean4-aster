@@ -72,6 +72,13 @@ name = "AstralMulti"
 git = "https://github.com/formal-phylogenetics/lean4-astral-multi"
 rev = "974b82e688f857b5846ec261ddc2ede6ab6cb77c"
 
+# CASTER (Zhang, Nielsen, Mirarab 2025): its Theorem 1, with the average over the multispecies
+# coalescent.
+[[require]]
+name = "Caster"
+git = "https://github.com/formal-phylogenetics/lean4-caster"
+rev = "6911189d039b746e16dbf28a315fe186d71cf9ef"
+
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"

@@ -4,7 +4,7 @@ version: "v0.4"
 project:
   name: "ASTER: A Package for Large-Scale Phylogenomic Reconstructions"
   description: >-
-    A formalization, in progress, of C. Zhang, R. Nielsen and S. Mirarab, "ASTER: A Package for
+    A formalization of C. Zhang, R. Nielsen and S. Mirarab, "ASTER: A Package for
     Large-Scale Phylogenomic Reconstructions", Molecular Biology and Evolution 42(8) (2025)
     msaf172. ASTER gathers the quartet-based species tree methods of the ASTRAL family (ASTRAL-IV,
     weighted ASTRAL, ASTRAL-Pro 3, CASTER, WASTER): each weights the quartet trees by a score
@@ -23,7 +23,9 @@ project:
     restates from wASTRAL (placement, cost linear in the number of genes,
     divide-and-conquer, consistency), ASTRAL-II (polytomies), ASTRAL-III (running time), ASTRAL-Pro
     (its score as ASTER's objective, consistency under duplication and loss, agreement with ASTRAL on
-    single-copy gene trees) and ASTRAL-multi (consistency), from the formalizations of those papers;
+    single-copy gene trees), ASTRAL-multi (consistency) and CASTER (its Theorem 1, consistency under
+    the multispecies coalescent with rates varying across genes and branches; its counting
+    formulas), from the formalizations of those papers;
     the four-taxon theorem of the multispecies coalescent and its failure under gene flow
     (Solís-Lemus, Yang, Ané 2016, at their parameters); CASTER's substitution models and the expected
     site and pair weights on one gene tree under F84, JC69 and the lumpable models, with a
@@ -78,7 +80,7 @@ sources:
     type: "article"
     location: "Science 387 (2025) eadk9688, https://doi.org/10.1126/science.adk9688"
     relationship: "background"
-    note: "The substitution models and the expected site and pair weights on one gene tree (the step of Theorem 1 without deep coalescence), with the weights of ASTER's implementation. Stated and proved in Aster/External/Zhang2025. The average over the multispecies coalescent is not formalized."
+    note: "The substitution models and the expected site and pair weights on one gene tree (the step of Theorem 1 without deep coalescence), with the weights of ASTER's implementation, proved in Aster/External/Zhang2025; Theorem 1 with its average over the multispecies coalescent, its counting formulas and the parameters of its models, restated there and proved from lean4-caster."
 
   - title: "Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees"
     authors:
@@ -152,6 +154,9 @@ related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-astral-ii"
     relationship: "dependency"
     note: "The formalization of ASTRAL-II (Mirarab, Warnow 2015), for the score of gene trees with polytomies and the weights of tripartitions."
+  - id: "https://github.com/formal-phylogenetics/lean4-caster"
+    relationship: "dependency"
+    note: "The formalization of CASTER (Zhang, Nielsen, Mirarab 2025), whose theorems prove CASTER's Theorem 1, with the multispecies coalescent with times and rates of lean4-wastral, and its counting formulas."
   - id: "https://github.com/formal-phylogenetics/lean4-astral-multi"
     relationship: "dependency"
     note: "The formalization of ASTRAL-multi (Rabiee, Sayyari, Mirarab 2019), for its consistency with several individuals per species."
@@ -161,13 +166,12 @@ status:
     The paper states its mathematics without proofs. Formalized and proved: the framework that
     connects the tools, the guarantees of the ASTER search as a specification over all its choices,
     the scores of ASTRAL, wASTRAL, ASTRAL-Pro and CASTER in the framework, what the paper restates
-    from wASTRAL, ASTRAL-II, ASTRAL-III, ASTRAL-Pro and ASTRAL-multi (from the repositories that
-    formalize them), the four-taxon theorem and its failure under gene flow, CASTER's models and
-    its weights on one gene tree. Not formalized yet: what ASTRAL-Pro 2 adds, and the average over
-    the multispecies coalescent in CASTER's Theorem 1 (its supplement's Proposition 1), both left to
-    the formalizations of those papers in the collection, in progress. wASTRAL's default weighting
-    is only conjectured consistent in its source. Timings, recommendations and software features
-    are not formalized.
+    from wASTRAL, ASTRAL-II, ASTRAL-III, ASTRAL-Pro, ASTRAL-multi and CASTER (from the repositories
+    that formalize them), the four-taxon theorem and its failure under gene flow, CASTER's models
+    and its weights on one gene tree. Not formalized: wASTRAL's default weighting, only conjectured
+    consistent in its source; ASTRAL-Pro under duplication, loss and incomplete lineage sorting
+    together, open in its source; the cost of the NNI step, which wASTRAL's bound does not count.
+    Timings, recommendations and software features are not formalized.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms: []
@@ -176,10 +180,10 @@ automation:
   methods:
     - method: "agent"
       models: ["claude-opus-5-5"]
-      framework: "Claude Code 2.1.337 (VS Code extension, Claude Agent SDK)"
+      framework: "Claude Code 2.1.337 and 2.1.346 (VS Code extension, Claude Agent SDK)"
       tool_setup: "The formalize-math-paper skill, version 4.8.1 (https://github.com/vltanh/formalize-math-paper), with the conventions of the collection of lean4-phylogenetics; a main agent that compiled against a local Lean toolchain (Lean and Mathlib v4.37.0-rc1), and sub-agents that read the sources, proved one module each, wrote the Challenge's bridge and searched the literature."
       cost:
-        wall_time: "2.46 hours elapsed in two rounds: 1.66 hours (2026-12-05 22:55 to 2026-12-06 00:35 UTC-6) and 0.80 hours (2026-12-06 08:41 to 09:29 UTC-6); 5.0 hours of sub-agent working time (22 sub-agents, at most 5 at once); tokens: 2.43 M output, 6.44 M input, 425 M cache reads"
+        wall_time: "2.93 hours elapsed in three rounds: 1.66 hours (2026-12-05 22:55 to 2026-12-06 00:35 UTC-6), 0.80 hours (2026-12-06 08:41 to 09:29 UTC-6) and 0.47 hours (2026-12-13 19:04 to 19:33 UTC-8); 5.4 hours of sub-agent working time (23 sub-agents, at most 5 at once); tokens: 2.62 M output, 7.43 M input, 476 M cache reads"
 
 fidelity:
   divergences: >-

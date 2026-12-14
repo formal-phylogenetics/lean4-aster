@@ -2,8 +2,7 @@
 
 [![Lean Action CI](https://github.com/formal-phylogenetics/lean4-aster/actions/workflows/lean_action_ci.yml/badge.svg)](https://github.com/formal-phylogenetics/lean4-aster/actions/workflows/lean_action_ci.yml)
 
-This repository is a Lean 4 formalization, in progress, of Chao Zhang, Rasmus Nielsen and Siavash
-Mirarab (2025), "ASTER: A Package for Large-Scale Phylogenomic Reconstructions", Molecular Biology
+This repository is a Lean 4 formalization of Chao Zhang, Rasmus Nielsen and Siavash Mirarab (2025), "ASTER: A Package for Large-Scale Phylogenomic Reconstructions", Molecular Biology
 and Evolution 42(8), msaf172,
 [doi:10.1093/molbev/msaf172](https://doi.org/10.1093/molbev/msaf172). ASTER gathers the tools of
 the ASTRAL family (ASTRAL-IV, weighted ASTRAL, ASTRAL-Pro 3, CASTER, WASTER) around one idea and
@@ -16,10 +15,9 @@ The paper states its mathematics without proofs. The formalization proves the fr
 connects the tools, the guarantees of the search, the places of ASTRAL's, wASTRAL's, ASTRAL-Pro's
 and CASTER's scores in the framework, the four-taxon theorem of the multispecies coalescent and its
 failure under gene flow, and CASTER's models and weights on one gene tree. What the paper restates
-from wASTRAL, ASTRAL-II, ASTRAL-III, ASTRAL-Pro and ASTRAL-multi is proved from the repositories of
-the collection that formalize those papers. CASTER's consistency theorem rests on a step that
-CASTER's own formalization in the collection, in progress, will provide (below). The paper belongs
-to the hub
+from wASTRAL, ASTRAL-II, ASTRAL-III, ASTRAL-Pro, ASTRAL-multi and CASTER, CASTER's consistency
+theorem among them, is proved from the repositories of the collection that formalize those papers.
+The paper belongs to the hub
 [lean4-phylo-species-tree](https://github.com/formal-phylogenetics/lean4-phylo-species-tree), in
 the collection rooted at
 [lean4-phylogenetics](https://github.com/formal-phylogenetics/lean4-phylogenetics).
@@ -29,14 +27,14 @@ the collection rooted at
 | Part of the paper | Status |
 | --- | --- |
 | Introduction: a consistent score per quartet, summed over all `C(n, 4)` quartets | Proved (the framework, for any weights; ASTRAL's, wASTRAL's support and length, and CASTER's scores in it; ASTRAL-Pro's consistency as its sources state it). wASTRAL's default weighting is only conjectured consistent (E1) |
-| Introduction: the sum optimized without listing quartets | Proved for ASTRAL's and ASTRAL-Pro's scores; CASTER's count formulas are left to CASTER's formalization |
+| Introduction: the sum optimized without listing quartets | Proved for the scores of ASTRAL, ASTRAL-Pro and CASTER (its counting formulas, lean4-caster) |
 | Section ASTER: placement, NNI moves, dynamic program over tripartitions | Proved, as a specification over all the search's choices; under dominance every output is the dominant tree, so the search is consistent for every score consistent for each quartet; wASTRAL's placement is optimal, its rounds are greedy placement, and under dominance its search returns the species tree; the divide-and-conquer's speed and output (wASTRAL's Theorems 3 to 6) |
 | ASTRAL-IV: consistency; multiple individuals; polytomies | Proved: ASTRAL's consistency (lean4-astral), ASTRAL-multi's (lean4-astral-multi), the weights of tripartitions with polytomies (lean4-astral-ii) |
 | ASTRAL-IV: linear in `k`, ASTRAL-III `O(k^2.73)` | Proved as upper bounds (lean4-wastral, lean4-astral-iii); "super-quadratically" has no lower bound (E3) |
 | Weighted ASTRAL | The weights and their special cases; the consistency of the support and length weightings (lean4-wastral) |
-| ASTRAL-Pro 3 | ASTRAL-Pro's score is ASTER's objective for an explicit weight, so the search's guarantees hold for it; its score from the nodes; its agreement with ASTRAL on single-copy gene trees (lean4-astral-pro). What ASTRAL-Pro 2 adds is left to its formalization |
+| ASTRAL-Pro 3 | ASTRAL-Pro's score is ASTER's objective for an explicit weight, so the search's guarantees hold for it; its score from the nodes; its agreement with ASTRAL on single-copy gene trees (lean4-astral-pro) |
 | CASTER: score summed over quartets and sites; its models; its weights on one gene tree | Proved |
-| CASTER: statistical consistency (its Theorem 1) | The passage from per-gene expectations to consistency proved; the average over the multispecies coalescent (its supplement's Proposition 1) left to CASTER's formalization |
+| CASTER: statistical consistency (its Theorem 1) | Proved for CASTER-site under F84 and JC69 and CASTER-pair under the LM models, with the multispecies coalescent and rates varying across genes and along the species tree's branches (lean4-caster) |
 | Discussion: the central theorem and its failure under gene flow | Proved (Solís-Lemus, Yang, Ané 2016, at their parameters) |
 | Timings, recommendations, software features, WASTER | Not mathematical claims |
 
@@ -51,7 +49,7 @@ The theorems marked ✓ are compared with their statements in the Challenge
 | Introduction ✓ | [`Aster.quartetSupport_lt_of_dominates`](Aster/Framework/Objective.lean#L80) | If every quartet tree of a binary tree outweighs its alternatives, the tree has a larger score than every other binary tree. |
 | Introduction ✓ | [`Aster.IsQuartetConsistent.tendsto_optimal`](Aster/Framework/Consistency.lean#L124) | A score consistent for each quartet, summed over all quartets, gives a statistically consistent estimator. |
 | Introduction ✓ | [`Aster.isQuartetConsistent_of_iid`](Aster/Framework/Consistency.lean#L140) | Weights summed over independent units with an expected gap for each quartet are consistent for each quartet. |
-| Introduction | [`Aster.astral_isQuartetConsistent`](Aster/Tools/AstralIV.lean#L73), [`Aster.caster_tendsto_optimal`](Aster/Tools/Caster.lean#L121) | ASTRAL's gene-tree counts are consistent for each quartet; CASTER is consistent once each gene favours the species tree in expectation. |
+| Introduction | [`Aster.astral_isQuartetConsistent`](Aster/Tools/AstralIV.lean#L73), [`Aster.caster_tendsto_optimal`](Aster/Tools/Caster.lean#L141) | ASTRAL's gene-tree counts are consistent for each quartet; CASTER is consistent once each gene favours the species tree in expectation. |
 | Introduction | [`Aster.astral_score_from_gene_tree_nodes`](Aster/Tools/AstralIV.lean#L148) | Twice ASTRAL's score is a sum over the nodes of the tree and of the gene trees, with no quartet listed. |
 | ASTER ✓ | [`Aster.aster_search`](Aster/Search/Algorithm.lean#L88) | For initial trees built by placement and improved by moves, the dynamic program returns a binary tree drawing its tripartitions from them, optimal among such trees, and at least as good as each. |
 | ASTER ✓ | [`Aster.exists_isInitialTree`](Aster/Search/Algorithm.lean#L69), [`Aster.exists_aster_run`](Aster/Search/Algorithm.lean#L113) | From any given order of the species, placement builds a tree and NNI moves from it stop at a tree that no move improves; the search runs for any number of initial trees. |
@@ -63,8 +61,9 @@ The theorems marked ✓ are compared with their statements in the Challenge
 | ASTRAL-IV | [`Aster.astraliv_linear_in_genes`](Aster/Tools/Wastral.lean#L475), [`Aster.astral3_running_time_k`](Aster/Tools/AstralIVFamily.lean#L125) | wASTRAL's placement and dynamic program take at most a constant times `k` operations; ASTRAL-III at most `c k^2.73` for a fixed set of species. |
 | Weighted ASTRAL | [`Aster.wastral_support_isQuartetConsistent`](Aster/Tools/Wastral.lean#L135), [`Aster.wastral_length_isQuartetConsistent`](Aster/Tools/Wastral.lean#L195), [`Aster.wastral_consistent_support`](Aster/Tools/Wastral.lean#L163), [`Aster.wastral_consistent_length`](Aster/Tools/Wastral.lean#L217) | wASTRAL's support and length weightings are consistent for each quartet, and its search returns the species tree with probability tending to one. |
 | ASTRAL-Pro 3 | [`Aster.plScore_eq_quartetSupport`](Aster/Tools/AstralPro.lean#L233), [`Aster.astralpro_aster_search`](Aster/Tools/AstralPro.lean#L264), [`Aster.astralpro_score_from_nodes`](Aster/Tools/AstralPro.lean#L313), [`Aster.astralpro_single_copy`](Aster/Tools/AstralPro.lean#L346), [`Aster.astralpro_consistency_gdl`](Aster/Tools/AstralPro.lean#L378) | ASTRAL-Pro's per-locus score is ASTER's objective for an explicit weight, so the search's guarantees hold for it; it is a sum over the speciation nodes of the gene trees; on single-copy gene trees it is ASTRAL's; it is consistent under duplication and loss. |
-| CASTER | [`External.Zhang2025.f84_expected_true`](Aster/External/Zhang2025/Site.lean#L357), `f84_expected_alt`, `jc69_expected_gap`, `pair_expected_true` | On one gene tree, the topology of the gene tree has the largest expected weight under F84, JC69 and, for pairs of sites, the lumpable models. |
-| CASTER | [`External.Zhang2025.isLM_RY_of_isTN93`](Aster/External/Zhang2025/Models.lean#L133), `isLM_RY_of_isF84` | LM1 contains TN93, which contains F84. |
+| CASTER | [`Aster.caster_site_consistent`](Aster/Tools/Caster.lean#L190), [`Aster.caster_pair_consistent`](Aster/Tools/Caster.lean#L233), [`Aster.caster_score_from_counters`](Aster/Tools/Caster.lean#L289) | CASTER-site and CASTER-pair are consistent estimators of the species tree under the multispecies coalescent (CASTER's Theorem 1, from lean4-caster); CASTER's score is computed from counters at the nodes, without listing quartets. |
+| CASTER | [`External.Zhang2025.f84_expected_true`](Aster/External/Zhang2025/Site.lean#L364), `f84_expected_alt`, `jc69_expected_gap`, `pair_expected_true` | On one gene tree, the topology of the gene tree has the largest expected weight under F84, JC69 and, for pairs of sites, the lumpable models. |
+| CASTER | [`External.Zhang2025.isLM_RY_of_isTN93`](Aster/External/Zhang2025/Models.lean#L144), `isLM_RY_of_isF84` | LM1 contains TN93, which contains F84. |
 | Discussion | [`Aster.central_theorem`](Aster/Discussion.lean#L36), [`Aster.central_theorem_fails_under_gene_flow`](Aster/Discussion.lean#L48) | The species quartet is the most probable gene quartet under the coalescent, and not under some gene flow. |
 
 The Challenge also compares [`AsterChallenge.score_self`](palomar/Aster/Challenge.lean#L403): on `k` copies of a binary gene tree, the
@@ -107,6 +106,7 @@ The full audit is [`docs/Aster/REPORT.md`](docs/Aster/REPORT.md).
 | [lean4-astral-iii](https://github.com/formal-phylogenetics/lean4-astral-iii) (`AstralIII`) | ASTRAL-III's running time |
 | [lean4-astral-pro](https://github.com/formal-phylogenetics/lean4-astral-pro) (`AstralPro`) | ASTRAL-Pro's score and its consistency |
 | [lean4-astral-multi](https://github.com/formal-phylogenetics/lean4-astral-multi) (`AstralMulti`) | ASTRAL-multi's consistency |
+| [lean4-caster](https://github.com/formal-phylogenetics/lean4-caster) (`Caster`) | CASTER's Theorem 1 with its average over the multispecies coalescent, its counting formulas, the parameters of its models |
 
 Lean and Mathlib `v4.37.0-rc1` ([`lean-toolchain`](lean-toolchain),
 [`lake-manifest.json`](lake-manifest.json)). The Palomar files are in

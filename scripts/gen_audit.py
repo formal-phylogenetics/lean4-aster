@@ -3,7 +3,7 @@
 
 The modules are those of this repository (`Aster/` and the Solution in `palomar/`) and of the
 libraries it requires (Phylogenetics, PhyloSpeciesTree, PhyloNetwork, Astral, Allman2011, Wastral,
-AstralII, AstralIII, AstralPro, AstralMulti, and Complexity through Astral), whose proofs the audit
+AstralII, AstralIII, AstralPro, AstralMulti, Caster, and Complexity through Astral), whose proofs the audit
 must see too: the module system hides them from a plain `import`. Each library is where
 `lake-manifest.json` puts it: `.lake/packages/<name>`, or its `dir` for a path dependency.
 
@@ -25,7 +25,7 @@ SOLUTIONS = ['Aster.Solution']
 REQUIRED = {'Phylogenetics': 'Phylogenetics', 'PhyloSpeciesTree': 'PhyloSpeciesTree',
             'PhyloNetwork': 'PhyloNetwork', 'Astral': 'Astral', 'Allman2011': 'Allman2011',
             'Wastral': 'Wastral', 'AstralII': 'AstralII', 'AstralIII': 'AstralIII',
-            'AstralPro': 'AstralPro', 'AstralMulti': 'AstralMulti',
+            'AstralPro': 'AstralPro', 'AstralMulti': 'AstralMulti', 'Caster': 'Caster',
             'Complexity': 'Complexity'}   # Lake package -> module root
 SKIP = {'Wastral.External.Mirarab2014.NPHard', 'Wastral.Algorithm.Hardness'}
 

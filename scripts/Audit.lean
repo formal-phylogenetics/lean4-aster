@@ -7,7 +7,7 @@ public meta import Lean.DocString
 -- (`Basic/`, `External/` and the paper's library), the paper's Solution in `palomar/`, and every
 -- module of the libraries that this repository requires (`Phylogenetics`, `PhyloSpeciesTree`,
 -- `PhyloNetwork`, `Astral`, `Allman2011`, `Wastral`, `AstralII`, `AstralIII`, `AstralPro`,
--- `AstralMulti` and `Complexity`) but the two of `Wastral` that `scripts/gen_audit.py` names in
+-- `AstralMulti`, `Caster` and `Complexity`) but the two of `Wastral` that `scripts/gen_audit.py` names in
 -- `SKIP`, and no Challenge, which holds a copy of the paper's definitions. The lines are generated
 -- by `scripts/gen_audit.py` from `scripts/Audit.lean.in`.
 import all Aster.Bridge
@@ -18,9 +18,13 @@ import all Aster.External.MirarabWarnow2015.Polytomies
 import all Aster.External.RabieeEtAl2019.Consistency
 import all Aster.External.SolisLemus2016.FourTaxa
 import all Aster.External.SolisLemus2016.Network
+import all Aster.External.Zhang2025.Bridge
 import all Aster.External.Zhang2025.Models
 import all Aster.External.Zhang2025.Pair
+import all Aster.External.Zhang2025.Parameters
+import all Aster.External.Zhang2025.Scoring
 import all Aster.External.Zhang2025.Site
+import all Aster.External.Zhang2025.Theorem1
 import all Aster.External.ZhangEtAl2018.RunningTime
 import all Aster.External.ZhangEtAl2020.Consistency
 import all Aster.External.ZhangEtAl2020.Score
@@ -469,6 +473,100 @@ import all AstralMulti.Model
 import all AstralMulti.QuartetScore
 import all AstralMulti.Recursion
 import all AstralMulti.SearchSpace
+import all Caster.Basic.MatrixExp
+import all Caster.Basic.MeasureTheory.CloseLaws
+import all Caster.Bridge
+import all Caster.BridgeData
+import all Caster.BridgeTrees
+import all Caster.Consistency
+import all Caster.ConsistencyAux
+import all Caster.Cost
+import all Caster.DAC
+import all Caster.Defs
+import all Caster.Examples
+import all Caster.External.Astral.Quartet
+import all Caster.External.KemenySnell1976.Lumpability
+import all Caster.FigS1
+import all Caster.Foundations.SiteLaw
+import all Caster.Foundations.SiteLawAux
+import all Caster.Foundations.Substitution
+import all Caster.Hudson.AtomAssembly
+import all Caster.Hudson.AtomCfg
+import all Caster.Hudson.AtomDecomp
+import all Caster.Hudson.AtomFK
+import all Caster.Hudson.AtomFKChain
+import all Caster.Hudson.AtomKill
+import all Caster.Hudson.AtomLocal
+import all Caster.Hudson.AtomMerge
+import all Caster.Hudson.AtomPeel
+import all Caster.Hudson.AtomPersist
+import all Caster.Hudson.AtomProfile
+import all Caster.Hudson.AtomQuartet
+import all Caster.Hudson.AtomRoot
+import all Caster.Hudson.AtomTiling
+import all Caster.Hudson.AtomTree
+import all Caster.Hudson.Clocks
+import all Caster.Hudson.Close
+import all Caster.Hudson.Consistency
+import all Caster.Hudson.Equilibrium
+import all Caster.Hudson.Genome
+import all Caster.Hudson.Kingman
+import all Caster.Hudson.Marginal
+import all Caster.Hudson.Measurable
+import all Caster.Hudson.Model
+import all Caster.Hudson.PairCanon
+import all Caster.Hudson.PairDecode
+import all Caster.Hudson.PairGenome
+import all Caster.Hudson.PairLump
+import all Caster.Hudson.PairMarginal
+import all Caster.Hudson.PairPopulation
+import all Caster.Hudson.PairSteps
+import all Caster.Hudson.PairTree
+import all Caster.Hudson.PairUnit.Bridge
+import all Caster.Hudson.PairUnit.BridgeH3
+import all Caster.Hudson.PairUnit.Chain
+import all Caster.Hudson.PairUnit.Generator
+import all Caster.Hudson.PairUnit.Internal
+import all Caster.Hudson.PairUnit.Limit
+import all Caster.Hudson.PairUnit.Lumped
+import all Caster.Hudson.PairUnit.Lumping
+import all Caster.Hudson.PairUnit.Margin
+import all Caster.Hudson.PairUnit.MarginLimit
+import all Caster.Hudson.PairUnit.Offset
+import all Caster.Hudson.PairUnit.Operators
+import all Caster.Hudson.PairUnit.Premise
+import all Caster.Hudson.PairUnit.StepApprox
+import all Caster.Hudson.PairUnit.StepField
+import all Caster.Hudson.PairUnitHudson
+import all Caster.Hudson.PairsEquilibrium
+import all Caster.Hudson.PairsKernel
+import all Caster.Hudson.PairsPopulation
+import all Caster.Hudson.PairsSteps
+import all Caster.Hudson.PairsTree
+import all Caster.Hudson.Population
+import all Caster.Hudson.QuartetDist
+import all Caster.Hudson.Sources
+import all Caster.Hudson.Steps
+import all Caster.Hudson.Tree
+import all Caster.Hudson.Valid
+import all Caster.Linkage
+import all Caster.Measurability
+import all Caster.Model
+import all Caster.Models
+import all Caster.MultiSite
+import all Caster.Prop2
+import all Caster.Scoring
+import all Caster.Search
+import all Caster.SearchAux
+import all Caster.Switching.Core
+import all Caster.Switching.Degenerate
+import all Caster.Switching.Gene
+import all Caster.Switching.PerTree
+import all Caster.Switching.Rules
+import all Caster.Switching.Score
+import all Caster.Switching.TreeLaw
+import all Caster.Switching
+import all Caster.Weights
 import all Complexity
 import all Complexity.CyclicOrdering.Basic
 import all Complexity.CyclicOrdering.Bridge
@@ -537,6 +635,18 @@ meta def externalResults : List (String × Name) :=
    ("CASTER, F81 in LM", ``External.Zhang2025.isLM_of_isF81),
    ("CASTER, K81 in LM", ``External.Zhang2025.isLM_of_isK81),
    ("CASTER, F84 forward eq.", ``External.Zhang2025.hasDerivAt_f84),
+   ("CASTER, Prop 1, sites", ``External.Zhang2025.caster_prop1_site),
+   ("CASTER, Prop 1, pairs", ``External.Zhang2025.caster_prop1_pair),
+   ("CASTER, Thm 1, sites", ``External.Zhang2025.caster_theorem1_site),
+   ("CASTER, Thm 1, pairs", ``External.Zhang2025.caster_theorem1_pair),
+   ("CASTER, several sites per gene", ``External.Zhang2025.caster_multiSite_consistent),
+   ("CASTER, Eq. S7", ``External.Zhang2025.caster_eq_S7),
+   ("CASTER, Eq. S8", ``External.Zhang2025.caster_eq_S8),
+   ("CASTER, Eq. S9", ``External.Zhang2025.caster_eq_S9),
+   ("CASTER, Eq. S10", ``External.Zhang2025.caster_eq_S10),
+   ("CASTER, Eq. S10, LM2 and LM3", ``External.Zhang2025.caster_eq_S10_lm23),
+   ("CASTER, LM1 parameters", ``External.Zhang2025.caster_lm1_params),
+   ("CASTER, LM2 and LM3 parameters", ``External.Zhang2025.caster_lm23_params),
    ("wASTRAL, special weights", ``External.ZhangMirarab2022b.hybrid_special),
    ("wASTRAL, unweighted is ASTRAL", ``External.ZhangMirarab2022b.score_unweighted),
    ("wASTRAL, Thm 3", ``External.ZhangMirarab2022b.thm3),
@@ -595,6 +705,7 @@ meta def paperResults : List (String × Name) :=
    ("intro:no-enumeration", ``Aster.two_mul_quartetSupport_eq_sum_nodes),
    ("intro:no-enumeration, ASTRAL", ``Aster.astral_score_from_gene_tree_nodes),
    ("intro:no-enumeration, ASTRAL-Pro", ``Aster.astralpro_score_from_nodes),
+   ("intro:no-enumeration, CASTER", ``Aster.caster_score_from_counters),
    ("aster:same-strategy", ``Aster.astral_score_eq),
    ("aster:same-strategy, wASTRAL", ``Aster.wastral_score_eq),
    ("aster:same-strategy, ASTRAL-IV", ``Aster.astraliv_score_eq),
@@ -625,7 +736,9 @@ meta def paperResults : List (String × Name) :=
    ("astralpro:single-copy", ``Aster.astralpro_single_copy),
    ("astralpro:polytomies", ``Aster.astraliv_polytomies),
    ("sec-caster:quartet-sum", ``Aster.casterScore_eq_sum_quartets),
-   ("sec-caster:pair", ``External.Zhang2025.exists_isLM_RY_not_isTN93),
+   ("sec-caster:consistent, sec-caster:site", ``Aster.caster_site_consistent),
+   ("sec-caster:pair", ``Aster.caster_pair_consistent),
+   ("sec-caster:pair, LM1 and TN93", ``External.Zhang2025.exists_isLM_RY_not_isTN93),
    ("sec-caster:general", ``External.Zhang2025.isLM_RY_of_isF84),
    ("disc:central", ``Aster.central_theorem),
    ("disc:gene-flow", ``Aster.central_theorem_fails_under_gene_flow)]

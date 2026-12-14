@@ -26,10 +26,13 @@ is the `R/Y` lumping, and its text does not say which of the other two is LM2.
 
 * `IsGTR`, `IsTN93`, `IsF84`, `IsF81`, `IsK81`, `IsJC69`: the models;
 * `IsLumpable`, `IsLM`: strong lumpability for a lumping, and the LM models;
-* `isLM_RY_of_isTN93`, `exists_isLM_RY_not_isTN93` (`sec-caster:pair`): LM1 contains TN93, strictly;
-* `isTN93_of_isF84`, `isLM_RY_of_isF84` (`sec-caster:general`): F84 is a TN93 model, hence an LM1
-  model: the substitution models of CASTER-pair include that of CASTER-site;
-* `isLM_of_isF81`, `isLM_of_isK81`: F81 and K81 are LM models for each of the three lumpings;
+* `isLM_RY_of_isTN93`, `exists_isLM_RY_not_isTN93` (`sec-caster:pair`, `caster:main:lm1-tn93`):
+  LM1 contains TN93, strictly;
+* `isTN93_of_isF84`, `isLM_RY_of_isF84` (`sec-caster:general`, `caster:main:lm1-tn93`): F84 is a
+  TN93 model, hence an LM1 model: the substitution models of CASTER-pair include that of
+  CASTER-site;
+* `isLM_of_isF81`, `isLM_of_isK81` (`caster:main:f81-k81`): F81 and K81 are LM models for each of
+  the three lumpings;
 * `isF84_of_isJC69`: JC69 is an F84 model;
 * `f84_rates`: the F84 rates are those whose transition probabilities are `f84` of
   `Aster/External/Zhang2025/Site.lean` (`hasDerivAt_f84`: `f84` solves the forward equation
@@ -37,7 +40,14 @@ is the `R/Y` lumping, and its text does not say which of the other two is LM2.
 
 Parameter counts: CASTER counts the overall rate (GTR nine, LM seven, TN93 six, F84 five, F81 four,
 K81 three, JC69 one); ASTER's "6-parameter" LM models count relative rates only. The two counts
-describe the same models.
+describe the same models (`caster_lm1_params`, `caster_lm23_params` in
+`Aster/External/Zhang2025/Parameters.lean`: the seven parameters of each LM model are determined
+by its rate matrix, and a common factor of its rates is a factor of the matrix).
+
+The inclusions are proved here, from the rate functions. lean4-caster, which this repository
+requires, proves them for its rate matrices, LM1 written as in Eq. S1: `Caster.isLM1_of_isTN93`,
+`Caster.exists_isLM1_not_isTN93`, `Caster.isTN93_of_isF84`, `Caster.isLMi_of_isF81`,
+`Caster.isLMi_of_isK81` and `Caster.isF84_of_isJC69`.
 -/
 
 @[expose] public noncomputable section
@@ -129,7 +139,8 @@ private theorem isLumpable_of_isK81 {Q : Base → Base → ℝ} (h : IsK81 Q) (L
   simp only [sum_filter, sum_base_four]
   cases L <;> cases x <;> cases y <;> simp [Lumping.side, IsPurine, hQ, k81Kind] at hxy ⊢ <;> ring
 
-/-- **LM1 contains TN93** (`sec-caster:pair`: "one is a generalization of TN93"). -/
+/-- **LM1 contains TN93** (`sec-caster:pair`: "one is a generalization of TN93";
+`caster:main:lm1-tn93`). lean4-caster: `Caster.isLM1_of_isTN93`. -/
 theorem isLM_RY_of_isTN93 {Q : Base → Base → ℝ} (h : IsTN93 Q) : IsLM .RY Q := by
   obtain ⟨π, αR, αY, β, hαR, hαY, hβ, hpos, hπ, hQ⟩ := h
   refine ⟨⟨fun x y => (if x.IsPurine = y.IsPurine then (if x.IsPurine then αR else αY) else β), π,
@@ -140,7 +151,8 @@ theorem isLM_RY_of_isTN93 {Q : Base → Base → ℝ} (h : IsTN93 Q) : IsLM .RY 
     simp only [sum_filter, sum_base_four]
     cases x <;> cases y <;> simp [Lumping.side, IsPurine, hQ] at hxy ⊢
 
-/-- The inclusion is strict: LM1 has a model that is not TN93. -/
+/-- The inclusion is strict: LM1 has a model that is not TN93 (`caster:main:lm1-tn93`).
+lean4-caster: `Caster.exists_isLM1_not_isTN93`. -/
 theorem exists_isLM_RY_not_isTN93 : ∃ Q : Base → Base → ℝ, IsLM .RY Q ∧ ¬ IsTN93 Q := by
   have hK : IsK81 (fun x y => ![1 / 4, 1 / 4, 3 / 4] (k81Kind x y)) :=
     ⟨![1 / 4, 1 / 4, 3 / 4], fun i => by fin_cases i <;> norm_num, fun _ _ _ => rfl⟩
@@ -151,7 +163,7 @@ theorem exists_isLM_RY_not_isTN93 : ∃ Q : Base → Base → ℝ, IsLM .RY Q �
   simp [k81Kind, IsPurine] at hAC hGC
   linarith
 
-/-- F84 is a TN93 model (`caster:models`). -/
+/-- F84 is a TN93 model (`caster:main:lm1-tn93`). lean4-caster: `Caster.isTN93_of_isF84`. -/
 theorem isTN93_of_isF84 {Q : Base → Base → ℝ} (h : IsF84 Q) : IsTN93 Q := by
   obtain ⟨π, μ, κ, hμ, hκ, hpos, hπ, hQ⟩ := h
   have hR : 0 < piR π := add_pos (hpos A) (hpos G)
@@ -162,12 +174,13 @@ theorem isTN93_of_isF84 {Q : Base → Base → ℝ} (h : IsF84 Q) : IsTN93 Q := 
   rw [hQ x y hxy]
   cases x <;> cases y <;> simp [IsPurine, withinClass, classFreq] at hxy ⊢ <;> ring
 
-/-- **The model of CASTER-pair includes that of CASTER-site** (`sec-caster:general`): every F84
-model is an LM1 model. -/
+/-- **The model of CASTER-pair includes that of CASTER-site** (`sec-caster:general`,
+`caster:main:lm1-tn93`): every F84 model is an LM1 model. -/
 theorem isLM_RY_of_isF84 {Q : Base → Base → ℝ} (h : IsF84 Q) : IsLM .RY Q :=
   isLM_RY_of_isTN93 (isTN93_of_isF84 h)
 
-/-- F81 is an LM model for each lumping. -/
+/-- F81 is an LM model for each lumping (`caster:main:f81-k81`). lean4-caster:
+`Caster.isLMi_of_isF81`. -/
 theorem isLM_of_isF81 {Q : Base → Base → ℝ} (h : IsF81 Q) (L : Lumping) : IsLM L Q := by
   obtain ⟨π, μ, hμ, hpos, hπ, hQ⟩ := h
   refine ⟨⟨fun _ _ => μ, π, fun _ _ => rfl, fun _ _ _ => hμ, hpos, hπ, hQ⟩, ?_⟩
@@ -175,11 +188,12 @@ theorem isLM_of_isF81 {Q : Base → Base → ℝ} (h : IsF81 Q) (L : Lumping) : 
   simp only [sum_filter, sum_base_four]
   cases L <;> cases x <;> cases y <;> simp [Lumping.side, IsPurine, hQ] at hxy ⊢
 
-/-- K81 is an LM model for each lumping. -/
+/-- K81 is an LM model for each lumping (`caster:main:f81-k81`). lean4-caster:
+`Caster.isLMi_of_isK81`. -/
 theorem isLM_of_isK81 {Q : Base → Base → ℝ} (h : IsK81 Q) (L : Lumping) : IsLM L Q := by
   exact ⟨isGTR_of_isK81 h, isLumpable_of_isK81 h L⟩
 
-/-- JC69 is an F84 model. -/
+/-- JC69 is an F84 model. lean4-caster: `Caster.isF84_of_isJC69`. -/
 theorem isF84_of_isJC69 {Q : Base → Base → ℝ} (h : IsJC69 Q) : IsF84 Q := by
   obtain ⟨μ, hμ, hQ⟩ := h
   refine ⟨fun _ => 1 / 4, 4 * μ, 0, by positivity, le_rfl, fun _ => by norm_num, ?_, ?_⟩

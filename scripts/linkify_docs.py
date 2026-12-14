@@ -98,6 +98,7 @@ LIBRARIES = {
     'AstralIII': 'https://github.com/formal-phylogenetics/lean4-astral-iii/blob/',
     'AstralPro': 'https://github.com/formal-phylogenetics/lean4-astral-pro/blob/',
     'AstralMulti': 'https://github.com/formal-phylogenetics/lean4-astral-multi/blob/',
+    'Caster': 'https://github.com/formal-phylogenetics/lean4-caster/blob/',
 }
 # ---------------------------------------------------------------------------------------------
 

@@ -32,15 +32,21 @@ from the equilibrium distribution.
   pyrimidines. These are the weights of the supplement's counting formula and proof (Eqs. S9 and
   S31); Fig. 1D and the supplementary table (p. S5) print the weights of the columns `R₁R₂Y₁Y₁`
   and `R₁R₁Y₁Y₂` (and their mirror images) exchanged;
-* `f84_expected_true`, `f84_expected_alt` (`caster:site:gene`): the expected weight of `ab|cd` is
+* `f84_expected_true`, `f84_expected_alt` (`caster:prop2`): the expected weight of `ab|cd` is
   `8 π_A π_G π_C π_T Π_R Π_Y e^{-(1+κ)(ℓ_a + ℓ_b + ℓ_c + ℓ_d)} (1 - e^{-ℓ_e})`, and those of
   `ac|bd` and `ad|bc` are `0`; so `ab|cd` has the largest expected weight when `ℓ_e > 0`;
 * `printedSiteWeight`, `printed_not_consistent`: with the weights of Fig. 1D and of the
   supplementary table as printed, the topology of the gene tree can have a smaller expected weight
   than an alternative, already under F81 (`κ = 0`) and without incomplete lineage sorting;
-* `jc69`, `jcWeight`, `jc69_expected_gap` (`caster:site:gene`, JC69,
+* `jc69`, `jcWeight`, `jc69_expected_gap` (`caster:prop2`, JC69,
   Fig. 1C): under JC69 the expected weight of `ab|cd` exceeds those of the alternatives, which are
   equal, by `(3/4) e^{-(ℓ_a + ℓ_b + ℓ_c + ℓ_d)} (1 - e^{-ℓ_e})`.
+
+These are proved here. lean4-caster, which this repository requires, proves the same step in its
+own terms, with F84 normalized to one expected substitution per unit length (Eq. S35):
+`Caster.prop2_f84`, `Caster.prop2_jc69` and `Caster.prop2_site` for the gaps, and
+`Caster.printed_not_prop2` for the printed weights. `Aster/External/Zhang2025/Bridge.lean` relates
+the two formalizations (`siteWeight_eq_f84Weight`, `expectedWeight_f84_eq`).
 -/
 
 @[expose] public noncomputable section
@@ -353,7 +359,8 @@ private theorem assemble_alt (Pe : Base → Base → ℝ) (r : ℝ) (Φ₁ Ψ₁
     r * π A * Ψ₂ T A * c₃ A rfl + r * π G * Ψ₂ T G * c₃ G rfl +
     r * π C * Φ₂ G C * c₄ C rfl + r * π T * Φ₂ G T * c₄ T rfl
 
-/-- **CASTER-site, the expected weight of the topology of the gene tree** (`caster:site:gene`). -/
+/-- **CASTER-site, the expected weight of the topology of the gene tree** (`caster:prop2`).
+lean4-caster proves the gap over the alternatives as `Caster.prop2_f84`. -/
 theorem f84_expected_true (κ : ℝ)
     (ℓa ℓb ℓc ℓd ℓe : ℝ) :
     expectedWeight π (f84 π κ) ℓa ℓb ℓc ℓd ℓe (siteWeight π) =
@@ -373,7 +380,8 @@ theorem f84_expected_true (κ : ℝ)
     Real.exp_add, Real.exp_add, Real.exp_add]
   ring
 
-/-- **CASTER-site, the expected weights of the alternatives** (`caster:site:gene`): `0`. -/
+/-- **CASTER-site, the expected weights of the alternatives** (`caster:prop2`): `0`.
+lean4-caster proves their equality as `Caster.prop2_f84`. -/
 theorem f84_expected_alt (κ : ℝ)
     (ℓa ℓb ℓc ℓd ℓe : ℝ) :
     expectedWeight π (f84 π κ) ℓa ℓb ℓc ℓd ℓe (toACBD (siteWeight π)) = 0 ∧
@@ -444,7 +452,7 @@ private theorem printedSiteWeight_eq :
 /-- **The weights of Fig. 1D and of the supplementary table, as printed, are not consistent.**
 With base frequencies `(π_A, π_C, π_G, π_T) = (2/5, 1/5, 1/10, 3/10)`, under F81 (`κ = 0`), on a
 gene tree `ab|cd` with positive branch lengths, the expected printed weight of `ab|cd` is smaller
-than that of `ac|bd`. -/
+than that of `ac|bd`. lean4-caster proves the same as `Caster.printed_not_prop2`. -/
 theorem printed_not_consistent :
     ∃ (π : Base → ℝ) (ℓa ℓb ℓc ℓd ℓe : ℝ), (∀ x, 0 < π x) ∧ ∑ x, π x = 1 ∧ 0 < ℓa ∧ 0 < ℓb ∧
       0 < ℓc ∧ 0 < ℓd ∧ 0 < ℓe ∧
@@ -594,8 +602,10 @@ private theorem expectedWeight_jc69_sym (ℓa ℓb ℓc ℓd ℓe : ℝ)
     expectedWeight_lin, expectedWeight_jc69_perm, expectedWeight_jc69_perm]
   ring
 
-/-- **CASTER-site under JC69** (`caster:site:gene`, Fig. 1C): the alternatives have equal expected
-weights, and that of `ab|cd` exceeds them by `(3/4) e^{-(ℓ_a + ℓ_b + ℓ_c + ℓ_d)} (1 - e^{-ℓ_e})`. -/
+/-- **CASTER-site under JC69** (`caster:prop2`, Fig. 1C): the alternatives have equal expected
+weights, and that of `ab|cd` exceeds them by `(3/4) e^{-(ℓ_a + ℓ_b + ℓ_c + ℓ_d)} (1 - e^{-ℓ_e})`.
+lean4-caster proves the same as `Caster.prop2_jc69`, with lengths in expected substitutions
+(`3/4` of the lengths here). -/
 theorem jc69_expected_gap (ℓa ℓb ℓc ℓd ℓe : ℝ) :
     expectedWeight (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe jcWeight -
         expectedWeight (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe (toACBD jcWeight) =

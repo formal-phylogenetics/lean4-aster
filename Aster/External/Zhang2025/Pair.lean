@@ -18,9 +18,9 @@ only at the lumped letters of the two sites of a pair: for species `x`, `y` and 
   site follow this chain: the probability of reaching the pair `t` from `x` is
   `lump p r ℓ (side x) t`, for every transition function of the model (a solution of the forward
   equation from the identity);
-* `IsLM.lumpedRates` (`caster:pair:gene`): an LM model has the rates that `isLumpedChain` assumes,
+* `IsLM.lumpedRates` (`caster:prop2`): an LM model has the rates that `isLumpedChain` assumes,
   with `p` the frequency of the pair `true` under its GTR frequencies and some `r > 0`;
-* `lumpPattern_eq` (`caster:pair:gene`): with these rates and a root distribution that gives the
+* `lumpPattern_eq` (`caster:prop2`): with these rates and a root distribution that gives the
   pair `true` the frequency `p`, the lumped letters of the four leaves of a site have the
   distribution `lumpPattern`;
 * `pairWeight p`: the weights of CASTER-pair for the topology `ab|cd`:
@@ -29,14 +29,20 @@ only at the lumped letters of the two sites of a pair: for species `x`, `y` and 
   (repository chaoszhang/ASTER, branch master, pushed 2026-06-25), with one individual per species
   and `pq = p(1 - p)`. They differ from the weights of CASTER's fig. S2A and supplementary table by
   terms whose expectation is the same for the three topologies;
-* `pair_expected_true`, `pair_expected_alt`, `pair_expected_lt` (`caster:pair:gene`): for two
+* `pair_expected_true`, `pair_expected_alt`, `pair_expected_lt` (`caster:prop2`): for two
   independent sites on the gene tree `ab|cd`, the expected weight of `ab|cd` is
   `8 p² q² e^{-r(ℓ_a + ℓ_b + ℓ_c + ℓ_d)}`, and those of `ac|bd` and `ad|bc` are
   `8 p² q² e^{-r(ℓ_a + ℓ_b + ℓ_c + ℓ_d + 2 ℓ_e)}`: the topology of the gene tree has the largest
   expected weight when `ℓ_e > 0`;
-* `expectedPairWeight`, `pair_expected_LM` (`caster:pair:gene`): the same expected weights, for two
+* `expectedPairWeight`, `pair_expected_LM` (`caster:prop2`): the same expected weights, for two
   independent sites with the distribution `patternProb` of the four bases at the leaves
   (`Aster/External/Zhang2025/Site.lean`), under the hypotheses of `lumpPattern_eq`.
+
+These are proved here. `isLumpedChain` and `IsLM.lumpedRates` are CASTER's Lemma 1 (`caster:lem1`)
+and its analogues for LM2 and LM3 (`caster:supp:lm23-lumpable`). lean4-caster, which this
+repository requires, proves the same in its own terms: the lumping as `Caster.lemma1` and
+`Caster.lm23_lumpable`, from Kemeny and Snell's Theorem 6.3.2, and the gap of the expected weights
+of fig. S2 as `Caster.prop2_pair`.
 -/
 
 @[expose] public noncomputable section
@@ -151,7 +157,9 @@ private theorem exp_neg_mul_add (r a b : ℝ) :
   rw [← exp_add]
   ring_nf
 
-/-- **CASTER-pair, the expected weight of the topology of the gene tree** (`caster:pair:gene`). -/
+/-- **CASTER-pair, the expected weight of the topology of the gene tree** (`caster:prop2`).
+lean4-caster proves the gap over the alternatives, for the weights of fig. S2, as
+`Caster.prop2_pair`. -/
 theorem pair_expected_true (p r ℓa ℓb ℓc ℓd ℓe : ℝ) :
     pairExpected p r ℓa ℓb ℓc ℓd ℓe (pairWeight p) =
       8 * p ^ 2 * (1 - p) ^ 2 * exp (-(r * (ℓa + ℓb + ℓc + ℓd))) := by
@@ -163,7 +171,8 @@ theorem pair_expected_true (p r ℓa ℓb ℓc ℓd ℓe : ℝ) :
   simp only [exp_neg_mul_add]
   ring
 
-/-- **CASTER-pair, the expected weights of the alternatives** (`caster:pair:gene`). -/
+/-- **CASTER-pair, the expected weights of the alternatives** (`caster:prop2`). lean4-caster
+proves their equality, for the weights of fig. S2, as `Caster.prop2_pair`. -/
 theorem pair_expected_alt (p r ℓa ℓb ℓc ℓd ℓe : ℝ) :
     pairExpected p r ℓa ℓb ℓc ℓd ℓe (pairToACBD (pairWeight p)) =
         8 * p ^ 2 * (1 - p) ^ 2 * exp (-(r * (ℓa + ℓb + ℓc + ℓd + 2 * ℓe))) ∧
@@ -218,7 +227,8 @@ other pair of the lumping `L` is `r (1 - p)` from the pair `true` and `r p` from
 strongly two-lumpable model, with `p` the frequency of the pair `true` and `r` the total rate
 between the pairs. For every transition function `P` of `Q` (`P 0 = I` and `d/dℓ P(ℓ) = P(ℓ) Q`),
 the probability of reaching the pair `t` from `x` over a branch of length `ℓ` is `lump p r ℓ (L.side
-x) t`. -/
+x) t`. With `IsLM.lumpedRates`, CASTER's Lemma 1 (`caster:lem1`, `caster:supp:lm23-lumpable`);
+lean4-caster: `Caster.lemma1`, `Caster.lm23_lumpable`. -/
 theorem isLumpedChain {Q : Base → Base → ℝ} {L : Lumping}
     (hdiag : ∀ x, Q x x = -∑ z ∈ univ.erase x, Q x z) {p r : ℝ}
     (hrate : ∀ x, ∑ z ∈ univ.filter (fun z => L.side z ≠ L.side x), Q x z =
@@ -338,13 +348,14 @@ private theorem filter_side_ne (L : Lumping) (t : Bool) :
     univ.filter (fun z => L.side z ≠ t) = univ.filter (fun z => L.side z = !t) :=
   filter_congr fun z _ => by cases L.side z <;> cases t <;> simp
 
-/-- **The lumped rates of an LM model** (`caster:pair:gene`). Let `Q` be an LM model for the
-lumping `L`, with GTR frequencies `π`, and `p` the frequency of the pair `true`. The total rate from
-a base into the other pair is `r (1 - p)` from the pair `true` and `r p` from the pair `false`, for
-some `r > 0`: the hypothesis `hrate` of `isLumpedChain`. Lumpability gives the total rate `a` out
-of each base of the pair `true` and `b` out of each base of the pair `false`; reversibility,
-`π x Q x z = π z Q z x`, summed over `x` in the pair `true` and `z` in the pair `false`, gives
-`p a = (1 - p) b`; and `r = a + b`. -/
+/-- **The lumped rates of an LM model** (`caster:prop2`, `caster:lem1`,
+`caster:supp:lm23-lumpable`; lean4-caster: `Caster.lemma1`, `Caster.lm23_lumpable`). Let `Q` be an
+LM model for the lumping `L`, with GTR frequencies `π`, and `p` the frequency of the pair `true`.
+The total rate from a base into the other pair is `r (1 - p)` from the pair `true` and `r p` from
+the pair `false`, for some `r > 0`: the hypothesis `hrate` of `isLumpedChain`. Lumpability gives
+the total rate `a` out of each base of the pair `true` and `b` out of each base of the pair
+`false`; reversibility, `π x Q x z = π z Q z x`, summed over `x` in the pair `true` and `z` in the
+pair `false`, gives `p a = (1 - p) b`; and `r = a + b`. -/
 theorem IsLM.lumpedRates {L : Lumping} {Q : Base → Base → ℝ} (h : IsLM L Q) :
     ∃ (π : Base → ℝ) (p r : ℝ), (∃ s : Base → Base → ℝ, (∀ x y, s x y = s y x) ∧
         (∀ x y, x ≠ y → 0 < s x y) ∧ ∀ x y, x ≠ y → Q x y = s x y * π y) ∧
@@ -467,7 +478,7 @@ private theorem sum_nodes (L : Lumping) {p r ℓ : ℝ} (π : Base → ℝ) (Pe 
   simp only [Fintype.sum_bool, hπT, hπF, ite_true, Bool.false_eq_true, ite_false]
   ring
 
-/-- **The lumped letters of the four leaves follow the two-state chain** (`caster:pair:gene`). For
+/-- **The lumped letters of the four leaves follow the two-state chain** (`caster:prop2`). For
 rates `Q` and a transition function `P` as in `isLumpedChain`, and a root distribution `π` that
 gives the pair `true` the frequency `p`, the probability under `patternProb π P` that the lumped
 letters of the leaves `a, b, c, d` are `x` is `lumpPattern p r ℓa ℓb ℓc ℓd ℓe x`. The leaves are
@@ -560,14 +571,15 @@ private theorem expectedPairWeight_eq {Q : Base → Base → ℝ} {L : Lumping}
   simp only [hLP, pairExpected, mul_sum, mul_assoc]
 
 /-- **CASTER-pair under an LM model, the expected weights on one gene tree**
-(`caster:pair:gene`). For rates `Q`, a transition function `P` and a root distribution `π` as in
+(`caster:prop2`). For rates `Q`, a transition function `P` and a root distribution `π` as in
 `lumpPattern_eq`, two independent sites on the gene tree `ab|cd`, each with the distribution
 `patternProb π P` of the four bases at the leaves, give the topology `ab|cd` the expected weight
 `8 p² q² e^{-r(ℓ_a + ℓ_b + ℓ_c + ℓ_d)}`, and `ac|bd` and `ad|bc` the expected weight
 `8 p² q² e^{-r(ℓ_a + ℓ_b + ℓ_c + ℓ_d + 2 ℓ_e)}`, with `q = 1 - p`. The weights depend on the bases
 only through their lumped letters, so the expectation regroups by lumped letters into
 `pairExpected` (`lumpPattern_eq`). For an LM model, with the root drawn from its GTR frequencies,
-`IsLM.lumpedRates` gives `hrate` and `p`. -/
+`IsLM.lumpedRates` gives `hrate` and `p`. lean4-caster proves the gap, for the weights of fig. S2,
+as `Caster.prop2_pair`. -/
 theorem pair_expected_LM {Q : Base → Base → ℝ} {L : Lumping}
     (hdiag : ∀ x, Q x x = -∑ z ∈ univ.erase x, Q x z) {p r : ℝ}
     (hrate : ∀ x, ∑ z ∈ univ.filter (fun z => L.side z ≠ L.side x), Q x z =

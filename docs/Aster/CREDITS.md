@@ -84,3 +84,29 @@ Figures, from the transcript of the session, from the maintainer's go (2026-12-0
 - sub-agents: 407 tool calls; tokens 0.49 M output, 1.55 M input, 69 M cache reads;
 - main session: 215 tool calls; tokens 0.21 M output, 0.49 M input, 66 M cache reads;
 - model calls: `claude-opus-5-5`, 214 from the main session and 385 from the sub-agents.
+
+## Third round (2026-12-13)
+
+lean4-caster had been published, with CASTER's Theorem 1 and the average over the multispecies
+coalescent that it rests on. The maintainer asked to finish the formalization.
+
+How it was made:
+
+- Requirements: lean4-caster was added, its build hard-linked from the local checkout, after a
+  comparison of every constant of the packages found no name that it shares with another.
+- Proofs: a sub-agent restated, from lean4-caster, CASTER's Theorem 1 and Proposition 1, its
+  counting formulas and the parameters of its models, proved ASTER's claims on CASTER from them,
+  relabelled this repository's own CASTER results with lean4-caster's labels, and bridged the two
+  representations of CASTER's weights and transition probabilities; the main agent integrated them
+  and revised the documents.
+
+Figures, from the transcript of the session, from the maintainer's request (2026-12-13 19:04
+UTC-8) to 19:33:
+
+- elapsed time: 0.47 hours;
+- sub-agents: 1, 0.4 hours of working time, 113 tool calls; tokens 0.15 M output, 0.39 M input,
+  28 M cache reads;
+- main session: 39 tool calls; tokens 0.04 M output, 0.60 M input, 23 M cache reads;
+- model calls: `claude-opus-5-5`, 41 from the main session and 109 from the sub-agent, in Claude
+  Code 2.1.346.
+

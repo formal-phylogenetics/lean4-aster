@@ -19,13 +19,12 @@ Sections 4 and 6).
 | Zhang et al. 2020 (ASTRAL-Pro) | [`ZhangEtAl2020/`](ZhangEtAl2020) | the per-locus quartet score of tagged gene trees, from the nodes; consistency under gene duplication and loss, and for single-copy gene trees under the multispecies coalescent; agreement with ASTRAL on single-copy gene trees | from lean4-astral-pro, which this repository requires |
 | Zhang, Mirarab 2022b (wASTRAL) | [`ZhangMirarab2022b/`](ZhangMirarab2022b) | the weights of gene trees; the consistency of the support and length weightings; the optimal placement, the output of the search under dominance, its cost, and the divide-and-conquer | from lean4-wastral, which this repository requires |
 | Solís-Lemus, Yang, Ané 2016 | [`SolisLemus2016/`](SolisLemus2016) | the most frequent quartet gene tree need not be the major tree's quartet under gene flow | here, on the network multispecies coalescent of lean4-phylogenetics and the chain computation of lean4-phylo-network |
-| Zhang, Nielsen, Mirarab 2025 (CASTER) | [`Zhang2025/`](Zhang2025) | the site-pattern weights and Theorem 1; the substitution models of CASTER-site and CASTER-pair | here: the expected weights on one gene tree, the models and their inclusions |
+| Zhang, Nielsen, Mirarab 2025 (CASTER) | [`Zhang2025/`](Zhang2025) | the site-pattern weights and Theorem 1; the substitution models of CASTER-site and CASTER-pair; the counting formulas | here: the expected weights on one gene tree, the models and their inclusions; from lean4-caster, which this repository requires: Theorem 1 with the average over the multispecies coalescent, the counting formulas, the parameters of the LM models; the two representations bridged |
 
-## Results of papers formalized in other repositories of the collection
+## ASTRAL-Pro 2
 
 ASTER also cites ASTRAL-Pro 2 (Zhang, Mirarab 2022a), where the NNI step of its search first
 appears (the report, E2) and since which ASTRAL-Pro "has been re-implemented using the ASTER
-algorithm", and CASTER's Theorem 1 as a whole, with the average over the multispecies coalescent.
-Both papers are formalized in other repositories of the collection that are in progress; their
-results are stated here, with those repositories' definitions and proved from their theorems, once
-they are formalized.
+algorithm". The re-implementation is covered by ASTRAL-Pro's score being ASTER's objective
+([`Aster.plScore_eq_quartetSupport`](../Tools/AstralPro.lean)); ASTER claims nothing else of ASTRAL-Pro 2, so no
+result of it is stated here.
