@@ -9,7 +9,7 @@ Formalized in [lean4-wastral](https://github.com/formal-phylogenetics/lean4-wast
 repository requires. Each statement of [`Weights.lean`](Weights.lean), [`Search.lean`](Search.lean)
 and [`Consistency.lean`](Consistency.lean) is stated with lean4-wastral's definitions and proved by
 the theorem of lean4-wastral that its docstring names, but `score_unweighted`, proved by the argument
-of [`Wastral.score_unweighted_eq_astral`](https://github.com/formal-phylogenetics/lean4-wastral/blob/f3f51d358c25d9c38dd13174068099213f166707/Wastral/Algorithm/Hardness.lean#L61), whose module is not imported (it also restates lean4-astral's
+of [`Wastral.score_unweighted_eq_astral`](https://github.com/formal-phylogenetics/lean4-wastral/blob/eb12949c1f174c014cdd202946d471529670bd20/Wastral/Algorithm/Hardness.lean#L61), whose module is not imported (it also restates lean4-astral's
 NP-hardness under a name that lean4-astral-iii declares); the labels are those of lean4-wastral's
 routes, prefixed with `wastral:`. ASTER's claims are stated from them in
 [`Aster/Tools/Wastral.lean`](../../Tools/Wastral.lean).

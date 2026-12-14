@@ -6,8 +6,8 @@ Phylogenetics and Evolution 130 (2019) 286–296,
 
 Formalized in [lean4-astral-multi](https://github.com/formal-phylogenetics/lean4-astral-multi),
 which this repository requires. Each statement of [`Consistency.lean`](Consistency.lean) is proved
-by the theorem of lean4-astral-multi that its docstring names ([`AstralMulti.consistency`](https://github.com/formal-phylogenetics/lean4-astral-multi/blob/974b82e688f857b5846ec261ddc2ede6ab6cb77c/AstralMulti/Consistency.lean#L494),
-[`AstralMulti.consistency_default`](https://github.com/formal-phylogenetics/lean4-astral-multi/blob/974b82e688f857b5846ec261ddc2ede6ab6cb77c/AstralMulti/DefaultMode.lean#L341)); the labels are those of lean4-astral-multi's routes, prefixed
+by the theorem of lean4-astral-multi that its docstring names ([`AstralMulti.consistency`](https://github.com/formal-phylogenetics/lean4-astral-multi/blob/1e58bd16a17868b289a488c1c18fb00e57c10853/AstralMulti/Consistency.lean#L494),
+[`AstralMulti.consistency_default`](https://github.com/formal-phylogenetics/lean4-astral-multi/blob/1e58bd16a17868b289a488c1c18fb00e57c10853/AstralMulti/DefaultMode.lean#L341)); the labels are those of lean4-astral-multi's routes, prefixed
 with `astral-multi:`.
 
 ## The statements and how ASTER uses them

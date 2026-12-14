@@ -13,71 +13,71 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "Phylogenetics"
 git = "https://github.com/formal-phylogenetics/lean4-phylogenetics"
-rev = "3fcabfd7d191990dda268b0b3968d945b65eb59a"
+rev = "10b63503e039bd264af3d7a6f9b680b67d77fb00"
 
 # The hub of this paper: Species tree estimation.
 [[require]]
 name = "PhyloSpeciesTree"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-species-tree"
-rev = "c32a1e4224166fe645dc0f034291169ad5df224b"
+rev = "a17e78c669d5556d32e2b36f910fc87feedc45fc"
 
 # The hub of network estimation: the concordance factors of networks along chains, for the network
 # with gene flow of Solís-Lemus, Yang, Ané 2016.
 [[require]]
 name = "PhyloNetwork"
 git = "https://github.com/formal-phylogenetics/lean4-phylo-network"
-rev = "4ed2bb0f7085acbf1326f43e2a5c582ba4566125"
+rev = "b50faaff58b25bb82738ceda317768bdbd857111"
 
 # ASTRAL (Mirarab et al. 2014), which this paper builds on.
 [[require]]
 name = "Astral"
 git = "https://github.com/formal-phylogenetics/lean4-astral"
-rev = "c11115348625d6d5ef6ddac4ccaf24526cc93424"
+rev = "453397afa0eefdaa97c90135fdc6456ec14335ce"
 
 # Allman, Degnan, Rhodes 2011, which this paper builds on.
 [[require]]
 name = "Allman2011"
 git = "https://github.com/formal-phylogenetics/lean4-allman2011"
-rev = "d4ada2c6cbbb5b8629eb9740dc5d5a9984a06a78"
+rev = "70f1d24ac66454bd75c8b80d70433120e00d0f74"
 
 # wASTRAL (Zhang, Mirarab 2022b): the consistency of its weighted scores, and the placement, cost
 # and divide-and-conquer of the search that this paper calls ASTER.
 [[require]]
 name = "Wastral"
 git = "https://github.com/formal-phylogenetics/lean4-wastral"
-rev = "f3f51d358c25d9c38dd13174068099213f166707"
+rev = "eb12949c1f174c014cdd202946d471529670bd20"
 
 # ASTRAL-II (Mirarab, Warnow 2015): the score of gene trees with polytomies.
 [[require]]
 name = "AstralII"
 git = "https://github.com/formal-phylogenetics/lean4-astral-ii"
-rev = "10eca4625a4c4c28f84a8f6da6b554419e978312"
+rev = "f6b56dc92665c4e5a5367aeeedd18d876c0909c5"
 
 # ASTRAL-III (Zhang et al. 2018): its running time.
 [[require]]
 name = "AstralIII"
 git = "https://github.com/formal-phylogenetics/lean4-astral-iii"
-rev = "64b5db1545fe9bb508dac85e3374bb55623073c3"
+rev = "07b4947125830bd40ec6e22989754287a207944f"
 
 # ASTRAL-Pro (Zhang et al. 2020): its score, its consistency under duplication and loss, and its
 # agreement with ASTRAL on single-copy gene trees.
 [[require]]
 name = "AstralPro"
 git = "https://github.com/formal-phylogenetics/lean4-astral-pro"
-rev = "c7814b0ea75baff1a16383f144a3fee56c8353f4"
+rev = "26a2b6013d2119db95a6c486c8fca29bc9217e58"
 
 # ASTRAL-multi (Rabiee, Sayyari, Mirarab 2019): consistency with several individuals per species.
 [[require]]
 name = "AstralMulti"
 git = "https://github.com/formal-phylogenetics/lean4-astral-multi"
-rev = "974b82e688f857b5846ec261ddc2ede6ab6cb77c"
+rev = "1e58bd16a17868b289a488c1c18fb00e57c10853"
 
 # CASTER (Zhang, Nielsen, Mirarab 2025): its Theorem 1, with the average over the multispecies
 # coalescent.
 [[require]]
 name = "Caster"
 git = "https://github.com/formal-phylogenetics/lean4-caster"
-rev = "6911189d039b746e16dbf28a315fe186d71cf9ef"
+rev = "3a3717ddce54aa13cff7d2bd659642fa67f9023a"
 
 [[require]]
 name = "mathlib"
