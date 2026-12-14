@@ -45,7 +45,7 @@ rev = "85e3e995b5e7a1407cc815a37c57e7d6ee4f8797"
 [[require]]
 name = "Wastral"
 git = "https://github.com/formal-phylogenetics/lean4-wastral"
-rev = "d8d53f926d27df0494ca3233de0b6a8f44719bd0"
+rev = "82b30f367cc800fb1da1eca1e2d9b3d14f51247b"
 
 # ASTRAL-II (Mirarab, Warnow 2015): the score of gene trees with polytomies.
 [[require]]
@@ -70,14 +70,14 @@ rev = "182b47e94efb23f5fe5d567ec08704b6e2d64c49"
 [[require]]
 name = "AstralMulti"
 git = "https://github.com/formal-phylogenetics/lean4-astral-multi"
-rev = "e555c2f4b6857f112d93d4f5b446b2538e42090a"
+rev = "7fd14d37bb59023d692b831edaeb65763651cde2"
 
 # CASTER (Zhang, Nielsen, Mirarab 2025): its Theorem 1, with the average over the multispecies
 # coalescent.
 [[require]]
 name = "Caster"
 git = "https://github.com/formal-phylogenetics/lean4-caster"
-rev = "65fd2c0e1216d0d93d3b20ce38c05bd8cab988e6"
+rev = "2bc10d8f8ad16f79e616a1634fc8d256a4698e2c"
 
 [[require]]
 name = "mathlib"
