@@ -32,52 +32,52 @@ rev = "b50faaff58b25bb82738ceda317768bdbd857111"
 [[require]]
 name = "Astral"
 git = "https://github.com/formal-phylogenetics/lean4-astral"
-rev = "453397afa0eefdaa97c90135fdc6456ec14335ce"
+rev = "7653289da44010a21c215befe2d715092b89b957"
 
 # Allman, Degnan, Rhodes 2011, which this paper builds on.
 [[require]]
 name = "Allman2011"
 git = "https://github.com/formal-phylogenetics/lean4-allman2011"
-rev = "70f1d24ac66454bd75c8b80d70433120e00d0f74"
+rev = "85e3e995b5e7a1407cc815a37c57e7d6ee4f8797"
 
 # wASTRAL (Zhang, Mirarab 2022b): the consistency of its weighted scores, and the placement, cost
 # and divide-and-conquer of the search that this paper calls ASTER.
 [[require]]
 name = "Wastral"
 git = "https://github.com/formal-phylogenetics/lean4-wastral"
-rev = "eb12949c1f174c014cdd202946d471529670bd20"
+rev = "d8d53f926d27df0494ca3233de0b6a8f44719bd0"
 
 # ASTRAL-II (Mirarab, Warnow 2015): the score of gene trees with polytomies.
 [[require]]
 name = "AstralII"
 git = "https://github.com/formal-phylogenetics/lean4-astral-ii"
-rev = "f6b56dc92665c4e5a5367aeeedd18d876c0909c5"
+rev = "c7e6d53ff34e6a22b1683a703d579bbfc62c201d"
 
 # ASTRAL-III (Zhang et al. 2018): its running time.
 [[require]]
 name = "AstralIII"
 git = "https://github.com/formal-phylogenetics/lean4-astral-iii"
-rev = "07b4947125830bd40ec6e22989754287a207944f"
+rev = "cefa8f41b742dfd7d35b169e4357e59739cc0a40"
 
 # ASTRAL-Pro (Zhang et al. 2020): its score, its consistency under duplication and loss, and its
 # agreement with ASTRAL on single-copy gene trees.
 [[require]]
 name = "AstralPro"
 git = "https://github.com/formal-phylogenetics/lean4-astral-pro"
-rev = "26a2b6013d2119db95a6c486c8fca29bc9217e58"
+rev = "182b47e94efb23f5fe5d567ec08704b6e2d64c49"
 
 # ASTRAL-multi (Rabiee, Sayyari, Mirarab 2019): consistency with several individuals per species.
 [[require]]
 name = "AstralMulti"
 git = "https://github.com/formal-phylogenetics/lean4-astral-multi"
-rev = "1e58bd16a17868b289a488c1c18fb00e57c10853"
+rev = "e555c2f4b6857f112d93d4f5b446b2538e42090a"
 
 # CASTER (Zhang, Nielsen, Mirarab 2025): its Theorem 1, with the average over the multispecies
 # coalescent.
 [[require]]
 name = "Caster"
 git = "https://github.com/formal-phylogenetics/lean4-caster"
-rev = "3a3717ddce54aa13cff7d2bd659642fa67f9023a"
+rev = "65fd2c0e1216d0d93d3b20ce38c05bd8cab988e6"
 
 [[require]]
 name = "mathlib"
