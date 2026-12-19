@@ -11,19 +11,19 @@ This repository (`Aster/External/Zhang2025/Site.lean`) and lean4-caster both for
 of CASTER-site and the expected weights of a site on one gene tree (Proposition 2 of CASTER's
 supplementary material). This file relates the two.
 
-* `baseEquivNucleotide`: the bases `A, C, G, T` here (`Base`) and lean4-caster's
-  `Phylogenetics.Nucleotide` (in the order `A, G, C, T` of Eq. S1), matched by name;
-  `toNucleotideFreq π`: the base frequencies `π` carried to lean4-caster's nucleotides;
+* `baseEquivNucleotide`: the bases `A, C, G, T` here (`Base`) and the nucleotides
+  `Phylogenetics.Nucleotide` of lean4-phylogenetics, which lean4-caster uses (in the order
+  `A, G, C, T` of Eq. S1), matched by name; `toNucleotideFreq π`: the base frequencies `π` carried
+  to the nucleotides;
 * `siteWeight_eq_f84Weight`: under this equivalence, `siteWeight π` (the F84 weights of ASTER's
   implementation) is lean4-caster's `Caster.f84Weight` (Eqs. S9 and S31) for the same base
   frequencies; `jcWeight_eq_casterJcWeight`: the same for the JC69 weights of Fig. 1C;
-* `f84_eq_transition`: the F84 transition probabilities `f84 π κ ℓ` here are those of
-  lean4-caster's F84 rate matrix `Phylogenetics.f84Rate`, normalized to one expected substitution
-  per unit length by `λ = Phylogenetics.f84Lambda` (Eq. S35), at the length `ℓ / λ`: a length here
-  counts the expected redraws of a base from `π`, a length in lean4-caster the expected
-  substitutions. Both models have the same transition parameter `κ`. `jc69_eq_transition`: the
-  JC69 transition probabilities `jc69 ℓ` here are those of `Phylogenetics.jc69Rate` at the length
-  `3ℓ/4`;
+* `f84_eq_transition`: the F84 transition probabilities `f84 π κ ℓ` here are those of the F84
+  rate matrix `Phylogenetics.f84Rate`, normalized to one expected substitution per unit length by
+  `λ = Phylogenetics.f84Lambda` (Eq. S35), at the length `ℓ / λ`: a length here counts the expected
+  redraws of a base from `π`, a length in lean4-caster the expected substitutions. Both models have
+  the same transition parameter `κ`. `jc69_eq_transition`: the JC69 transition probabilities
+  `jc69 ℓ` here are those of `Phylogenetics.jc69Rate` at the length `3ℓ/4`;
 * `expectedWeight_f84_eq`: the expected weight of a site on the gene tree `ab|cd` here is
   lean4-caster's `Caster.expectedSiteWeight` with every branch length divided by `λ`.
 -/
@@ -34,7 +34,7 @@ namespace External.Zhang2025
 
 open Finset Base
 
-/-- **The bases here and lean4-caster's nucleotides**, matched by name. -/
+/-- **The bases here and the nucleotides `Phylogenetics.Nucleotide`**, matched by name. -/
 def baseEquivNucleotide : Base ≃ Phylogenetics.Nucleotide where
   toFun
     | A => .A
@@ -49,7 +49,7 @@ def baseEquivNucleotide : Base ≃ Phylogenetics.Nucleotide where
   left_inv x := by cases x <;> rfl
   right_inv x := by cases x <;> rfl
 
-/-- The frequencies of lean4-caster's nucleotides given by the frequencies `π` of the bases. -/
+/-- The frequencies of the nucleotides given by the frequencies `π` of the bases. -/
 abbrev toNucleotideFreq (π : Base → ℝ) : Phylogenetics.Nucleotide → ℝ :=
   π ∘ baseEquivNucleotide.symm
 
@@ -58,7 +58,7 @@ private theorem bridge_sum_base (f : Base → ℝ) : ∑ x, f x = f A + f C + f 
   rw [show (univ : Finset Base) = {A, C, G, T} from rfl, sum_insert (by decide),
     sum_insert (by decide), sum_insert (by decide), sum_singleton, add_assoc, add_assoc]
 
-/-- A sum over lean4-caster's nucleotides. -/
+/-- A sum over the nucleotides. -/
 private theorem bridge_sum_nucleotide (f : Phylogenetics.Nucleotide → ℝ) :
     ∑ x, f x = f .A + f .G + f .C + f .T := by
   rw [show (univ : Finset Phylogenetics.Nucleotide) = {.A, .G, .C, .T} from rfl,
@@ -139,9 +139,9 @@ theorem casterF84Rate_eq_mul (π : Base → ℝ) (κ : ℝ) (x y : Base) :
 
 /-- **The F84 transition probabilities here are lean4-caster's.** For positive frequencies `π`
 summing to one and `κ ≥ 0`, the probability `f84 π κ ℓ x y` of the base `y` after a branch of
-length `ℓ` from `x` is the entry at `x, y` of the transition matrix `exp ((ℓ / λ) Q)` of
-lean4-caster's F84 rate matrix `Q` with the same frequencies and `κ`, normalized by `λ`. Both are
-solutions of the forward equation from the identity (`hasDerivAt_f84`,
+length `ℓ` from `x` is the entry at `x, y` of the transition matrix `exp ((ℓ / λ) Q)` of the F84
+rate matrix `Q = Phylogenetics.f84Rate` with the same frequencies and `κ`, normalized by `λ`. Both
+are solutions of the forward equation from the identity (`hasDerivAt_f84`,
 `Phylogenetics.transition_of_rate`). -/
 theorem f84_eq_transition {π : Base → ℝ} (hpos : ∀ x, 0 < π x) (hπ : ∑ x, π x = 1) {κ : ℝ}
     (hκ : 0 ≤ κ) (ℓ : ℝ) (x y : Base) :

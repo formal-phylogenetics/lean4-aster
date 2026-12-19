@@ -16,8 +16,9 @@ trees `q` that `T` induces: `Phylogenetics.quartetSupport w T`. The problem is t
 of largest score, `Phylogenetics.IsWQCOptimal w T` (weighted quartet consensus).
 
 * `card_quartets` (`intro:quartets`): there are `C(n, 4)` sets of four species;
-* `IsBinaryTree.existsUnique_displays`, `quartetSupport_eq_sum_quartets`: a binary tree induces
-  exactly one quartet tree on each, so that its score is a sum of `C(n, 4)` terms, one per quartet;
+* `quartetSupport_eq_sum_quartets`: a binary tree induces exactly one quartet tree on each
+  (`Phylogenetics.IsBinaryTree.existsUnique_displays`), so that its score is a sum of `C(n, 4)`
+  terms, one per quartet;
 * `Dominates`, `quartetSupport_lt_of_dominates`: when every quartet tree of a binary tree `S` has a
   larger weight than both alternatives on its four species, `S` has a larger score than every other
   binary tree. This is the argument of Mirarab et al. 2014, Theorem 2 (`Astral.score_lt_of_margin`,
@@ -44,15 +45,6 @@ theorem card_quartets :
   have h := card_powersetCard 4 (univ : Finset X)
   rw [card_univ] at h
   rw [← h, powersetCard_eq_filter, powerset_univ]
-
-/-- A binary tree displays exactly one quartet tree on each set of four species. -/
-theorem _root_.Phylogenetics.IsBinaryTree.existsUnique_displays {T : Finset (Finset X)}
-    (hT : IsBinaryTree T) {q : Finset X} (hq : #q = 4) :
-    ∃! s, s ∈ treesOn q ∧ Displays T s := by
-  obtain ⟨s, hs, hds⟩ := hT.exists_displays hq
-  refine ⟨s, ⟨hs, hds⟩, fun r ⟨hr, hdr⟩ => ?_⟩
-  exact hT.isUnrootedTree.displays_unique hdr hds
-    ((mem_treesOn.1 hr).trans (mem_treesOn.1 hs).symm)
 
 /-- **The score is a sum over the `C(n, 4)` quartets** (`intro:quartets`): the sum, over the sets
 `q` of four species, of the weights of the quartet trees on `q` that `T` displays. For a binary tree

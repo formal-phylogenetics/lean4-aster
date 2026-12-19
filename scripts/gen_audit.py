@@ -2,9 +2,9 @@
 """Generate scripts/Audit.lean from its template, with one `import all` line per module.
 
 The modules are those of this repository (`Aster/` and the Solution in `palomar/`) and of the
-libraries it requires (Phylogenetics, PhyloSpeciesTree, PhyloNetwork, Astral, Allman2011, Wastral,
-AstralII, AstralIII, AstralPro, AstralMulti, Caster, and Complexity through Astral), whose proofs the audit
-must see too: the module system hides them from a plain `import`. Each library is where
+libraries it requires (Phylogenetics, PhyloSpeciesTree, PhyloNetwork, PhyloAstral, Astral, Allman2011,
+Wastral, AstralII, AstralIII, AstralPro, AstralMulti, Caster, and Complexity through Astral), whose proofs
+the audit must see too: the module system hides them from a plain `import`. Each library is where
 `lake-manifest.json` puts it: `.lake/packages/<name>`, or its `dir` for a path dependency.
 
 Lean cannot import two declarations of one name. Wastral and AstralIII both restate lean4-astral's
@@ -23,10 +23,10 @@ TEMPLATE = (ROOT / 'scripts' / 'Audit.lean.in').read_text()
 OWN = 'Aster'
 SOLUTIONS = ['Aster.Solution']
 REQUIRED = {'Phylogenetics': 'Phylogenetics', 'PhyloSpeciesTree': 'PhyloSpeciesTree',
-            'PhyloNetwork': 'PhyloNetwork', 'Astral': 'Astral', 'Allman2011': 'Allman2011',
-            'Wastral': 'Wastral', 'AstralII': 'AstralII', 'AstralIII': 'AstralIII',
-            'AstralPro': 'AstralPro', 'AstralMulti': 'AstralMulti', 'Caster': 'Caster',
-            'Complexity': 'Complexity'}   # Lake package -> module root
+            'PhyloNetwork': 'PhyloNetwork', 'PhyloAstral': 'PhyloAstral', 'Astral': 'Astral',
+            'Allman2011': 'Allman2011', 'Wastral': 'Wastral', 'AstralII': 'AstralII',
+            'AstralIII': 'AstralIII', 'AstralPro': 'AstralPro', 'AstralMulti': 'AstralMulti',
+            'Caster': 'Caster', 'Complexity': 'Complexity'}   # Lake package -> module root
 SKIP = {'Wastral.External.Mirarab2014.NPHard', 'Wastral.Algorithm.Hardness'}
 
 

@@ -137,11 +137,11 @@ Algorithm S2, on the gene trees with supports set to `1`, returns the unrooted s
 every number of rounds and all shuffles. `Wastral.remark1_mscNaive`. -/
 theorem rem1_mscNaive {lam : ℝ} (hlam : 0 ≤ lam) (σ : SpeciesTree X) (hσ : σ.IsBinary)
     (hX : 4 ≤ Fintype.card X) :
-    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => Wastral.mscSourcesLaw X)
+    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => mscSourcesLaw X)
         {ω | Wastral.GeneCondition6 Wastral.GeneTreeData.weightLength
           (fun g : Fin k => Wastral.mscNaiveGeneTree lam σ (ω g)) (unroot σ.clusters)})
         atTop (𝓝 1) ∧
-      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => Wastral.mscSourcesLaw X)
+      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => mscSourcesLaw X)
         {ω | ∀ r, 0 < r → ∀ π : Fin r → List X,
           (∀ i, (π i).Nodup ∧ (π i).toFinset = univ) →
             unroot (Wastral.naivePlacement
@@ -155,7 +155,7 @@ gene trees with supports set to `1`, returns the unrooted species tree for every
 all subsamples with at least four species and all shuffles, tends to `1`.
 `Wastral.remark2_mscNaive`. -/
 theorem rem2_mscNaive {lam : ℝ} (hlam : 0 ≤ lam) (σ : SpeciesTree X) (hσ : σ.IsBinary) :
-    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => Wastral.mscSourcesLaw X)
+    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => mscSourcesLaw X)
         {ω | ∀ r, 0 < r → ∀ Ti : Fin r → Finset X, (∀ i, 4 ≤ (Ti i).card) →
           ∀ π : Fin r → ℕ → List X, (∀ i j, (π i j).Nodup ∧ (π i j).toFinset = Ti i) →
             unroot (Wastral.twoStepPlacement
@@ -177,11 +177,11 @@ trees with supports set to `1`, returns the unrooted species tree for every numb
 all shuffles. `Wastral.remark1_mscVariable`. -/
 theorem rem1_mscVariable (hlam : 0 ≤ lam) (σ : SpeciesTree X) (hσ : σ.IsBinary)
     (hX : 4 ≤ Fintype.card X) (hρ : Wastral.IsMSCRateLaw ν ρ lam ε) :
-    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (Wastral.mscSourcesLaw X).prod ν)
+    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (mscSourcesLaw X).prod ν)
         {ω | Wastral.GeneCondition6 Wastral.GeneTreeData.weightLength
           (fun g : Fin k => Wastral.mscVariableGeneTree σ ρ (ω g)) (unroot σ.clusters)})
         atTop (𝓝 1) ∧
-      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (Wastral.mscSourcesLaw X).prod ν)
+      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (mscSourcesLaw X).prod ν)
         {ω | ∀ r, 0 < r → ∀ π : Fin r → List X,
           (∀ i, (π i).Nodup ∧ (π i).toFinset = univ) →
             unroot (Wastral.naivePlacement
@@ -196,7 +196,7 @@ every number of rounds, all subsamples with at least four species and all shuffl
 `Wastral.remark2_mscVariable`. -/
 theorem rem2_mscVariable (hlam : 0 ≤ lam) (σ : SpeciesTree X) (hσ : σ.IsBinary)
     (hρ : Wastral.IsMSCRateLaw ν ρ lam ε) :
-    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (Wastral.mscSourcesLaw X).prod ν)
+    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (mscSourcesLaw X).prod ν)
         {ω | ∀ r, 0 < r → ∀ Ti : Fin r → Finset X, (∀ i, 4 ≤ (Ti i).card) →
           ∀ π : Fin r → ℕ → List X, (∀ i j, (π i j).Nodup ∧ (π i j).toFinset = Ti i) →
             unroot (Wastral.twoStepPlacement

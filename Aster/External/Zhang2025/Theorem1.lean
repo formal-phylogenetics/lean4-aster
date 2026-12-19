@@ -14,14 +14,15 @@ its theorem there.
 
 **The model.** The species tree `σ` is a binary `Phylogenetics.SpeciesTree X`, with its branch
 lengths in coalescent units. Each gene brings the sources of the multispecies coalescent
-(`Wastral.mscSourcesLaw`), which give its gene tree with coalescence times, and parameters drawn
-from a law `ν` on a space `Ω'`: a rate field `ρ` and a scheme `s` (base frequencies `π`, a rate
-matrix `Q`, and the weights `w` of the topology `ab|cd`, a function of the pattern at `a, b, c, d`).
+(`Phylogenetics.mscSourcesLaw`), which give its gene tree with coalescence times, and parameters
+drawn from a law `ν` on a space `Ω'`: a rate field `ρ` and a scheme `s` (base frequencies `π`, a
+rate matrix `Q`, and the weights `w` of the topology `ab|cd`, a function of the pattern at
+`a, b, c, d`).
 The length of an edge of the gene tree in substitution units is the integral of the rate along its
 lineage (`Wastral.mscVariableGeneTree`). One site (CASTER-site), or two sites independently
 (CASTER-pair), evolve on the gene tree from `π` with `Q`. The law of the data of one gene is
 `Caster.siteGeneLaw σ ν ρ s` (or `Caster.pairGeneLaw`): the sources and the parameters, drawn from
-`Wastral.mscSourcesLaw X ⊗ ν`, and the pattern on the gene tree. The genes are independent and
+`Phylogenetics.mscSourcesLaw X ⊗ ν`, and the pattern on the gene tree. The genes are independent and
 identically distributed (`Measure.infinitePi`). For data `g`, gene `i` has the parameters
 `(g i).1.2` and the pattern `(g i).2`; CASTER's score of a candidate tree `T` after `k` genes
 (Eq. 1) is `∑ i ∈ range k, quartetSupport (fun q => Caster.quartetWeight (s (g i).1.2).w q (g i).2)

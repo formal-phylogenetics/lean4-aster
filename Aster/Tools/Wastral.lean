@@ -194,7 +194,7 @@ Then the total length weights (4) of the quartet trees in the first `k` gene tre
 for each quartet (`External.ZhangMirarab2022b.rem1_mscNaive`). -/
 theorem wastral_length_isQuartetConsistent {lam : ℝ} (hlam : 0 ≤ lam) (σ : SpeciesTree X)
     (hσ : σ.IsBinary) (hX : 4 ≤ Fintype.card X) :
-    IsQuartetConsistent (Measure.infinitePi fun _ : ℕ => Wastral.mscSourcesLaw X)
+    IsQuartetConsistent (Measure.infinitePi fun _ : ℕ => mscSourcesLaw X)
       (fun k ω s => ∑ g : Fin k, (Wastral.mscNaiveGeneTree lam σ (ω g)).weightLength s)
       (unroot σ.clusters) := by
   have h6 := (External.ZhangMirarab2022b.rem1_mscNaive hlam σ hσ hX).1
@@ -216,17 +216,17 @@ have at least four species (`External.ZhangMirarab2022b.rem2_mscNaive`). The alg
 gene trees with supports set to `1`, whose hybrid weights are the length weights. -/
 theorem wastral_consistent_length {lam : ℝ} (hlam : 0 ≤ lam) (σ : SpeciesTree X)
     (hσ : σ.IsBinary) (hX : 4 ≤ Fintype.card X) :
-    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => Wastral.mscSourcesLaw X)
+    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => mscSourcesLaw X)
         {ω | ∀ T, IsWQCOptimal
           (fun s => ∑ g : Fin k, (Wastral.mscNaiveGeneTree lam σ (ω g)).weightLength s) T ↔
             T = unroot σ.clusters}) atTop (𝓝 1) ∧
-      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => Wastral.mscSourcesLaw X)
+      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => mscSourcesLaw X)
         {ω | ∀ r, 0 < r → ∀ π : Fin r → List X,
           (∀ i, (π i).Nodup ∧ (π i).toFinset = univ) →
             unroot (Wastral.naivePlacement
               (fun g : Fin k => (Wastral.mscNaiveGeneTree lam σ (ω g)).withSupportOne) univ r
                 π).1 = unroot σ.clusters}) atTop (𝓝 1) ∧
-      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => Wastral.mscSourcesLaw X)
+      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => mscSourcesLaw X)
         {ω | ∀ r, 0 < r → ∀ Ti : Fin r → Finset X, (∀ i, 4 ≤ (Ti i).card) →
           ∀ π : Fin r → ℕ → List X, (∀ i j, (π i j).Nodup ∧ (π i j).toFinset = Ti i) →
             unroot (Wastral.twoStepPlacement
@@ -249,7 +249,7 @@ length weights (4) of the quartet trees in the first `k` gene trees are consiste
 (`External.ZhangMirarab2022b.rem1_mscVariable`). -/
 theorem wastral_length_variable_isQuartetConsistent (hlam : 0 ≤ lam) (σ : SpeciesTree X)
     (hσ : σ.IsBinary) (hX : 4 ≤ Fintype.card X) (hρ : Wastral.IsMSCRateLaw ν ρ lam ε) :
-    IsQuartetConsistent (Measure.infinitePi fun _ : ℕ => (Wastral.mscSourcesLaw X).prod ν)
+    IsQuartetConsistent (Measure.infinitePi fun _ : ℕ => (mscSourcesLaw X).prod ν)
       (fun k ω s => ∑ g : Fin k, (Wastral.mscVariableGeneTree σ ρ (ω g)).weightLength s)
       (unroot σ.clusters) := by
   have h6 := (External.ZhangMirarab2022b.rem1_mscVariable hlam σ hσ hX hρ).1
@@ -270,17 +270,17 @@ by the framework (`Aster.IsQuartetConsistent.tendsto_optimal`); Algorithm S2 ret
 subsamples have at least four species (`External.ZhangMirarab2022b.rem2_mscVariable`). -/
 theorem wastral_consistent_length_variable (hlam : 0 ≤ lam) (σ : SpeciesTree X)
     (hσ : σ.IsBinary) (hX : 4 ≤ Fintype.card X) (hρ : Wastral.IsMSCRateLaw ν ρ lam ε) :
-    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (Wastral.mscSourcesLaw X).prod ν)
+    Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (mscSourcesLaw X).prod ν)
         {ω | ∀ T, IsWQCOptimal
           (fun s => ∑ g : Fin k, (Wastral.mscVariableGeneTree σ ρ (ω g)).weightLength s) T ↔
             T = unroot σ.clusters}) atTop (𝓝 1) ∧
-      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (Wastral.mscSourcesLaw X).prod ν)
+      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (mscSourcesLaw X).prod ν)
         {ω | ∀ r, 0 < r → ∀ π : Fin r → List X,
           (∀ i, (π i).Nodup ∧ (π i).toFinset = univ) →
             unroot (Wastral.naivePlacement
               (fun g : Fin k => (Wastral.mscVariableGeneTree σ ρ (ω g)).withSupportOne) univ r
                 π).1 = unroot σ.clusters}) atTop (𝓝 1) ∧
-      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (Wastral.mscSourcesLaw X).prod ν)
+      Tendsto (fun k => (Measure.infinitePi fun _ : ℕ => (mscSourcesLaw X).prod ν)
         {ω | ∀ r, 0 < r → ∀ Ti : Fin r → Finset X, (∀ i, 4 ≤ (Ti i).card) →
           ∀ π : Fin r → ℕ → List X, (∀ i j, (π i j).Nodup ∧ (π i j).toFinset = Ti i) →
             unroot (Wastral.twoStepPlacement
@@ -301,7 +301,7 @@ theorem subScore_eq_treeScore {k : ℕ} (𝒢 : Fin k → Wastral.GeneTreeData X
     (R : Finset (Finset X)) :
     subScore (fun s => ∑ g, (𝒢 g).weightHybrid s) L R = Wastral.treeScore 𝒢 L R := by
   rw [Wastral.treeScore_eq_quartetSupport]
-  unfold subScore quartetSupport Wastral.restrictWeight Displays
+  unfold subScore quartetSupport PhyloAstral.restrictWeight Displays
   refine sum_congr rfl fun s _ => ?_
   by_cases h1 : s.taxa ⊆ L <;> by_cases h2 : ∃ V ∈ R, V ∩ s.taxa ∈ s.val <;> simp [h1, h2]
 
@@ -324,7 +324,7 @@ theorem aster_placement_optimal {k : ℕ} {𝒢 : Fin k → Wastral.GeneTreeData
   obtain ⟨U, hU, he⟩ := Finset.mem_image.1 hmem
   refine ⟨U, hU, he.symm, fun U' hU' => ?_⟩
   rw [subScore_eq_treeScore, subScore_eq_treeScore, ← hL]
-  exact hopt _ (Finset.mem_image_of_mem (fun U => Wastral.place R U i) hU')
+  exact hopt _ (Finset.mem_image_of_mem (fun U => PhyloAstral.place R U i) hU')
 
 /-- On fewer than four species every tree has score `0`. -/
 theorem subScore_eq_zero_of_card_lt (w : QuartetTree X → ℝ) {Y : Finset X}
@@ -338,10 +338,10 @@ theorem subScore_eq_zero_of_card_lt (w : QuartetTree X → ℝ) {Y : Finset X}
 theorem isGreedyTree_threeLeafTree (w : QuartetTree X → ℝ) {a b c : X} (hab : a ≠ b)
     (hac : a ≠ c) (hbc : b ≠ c) :
     IsGreedyTree w [c, b, a] {a, b, c} (Wastral.threeLeafTree a b c) := by
-  have h1 : IsGreedyTree w [b, a] (insert b {a}) (place {{a}} {a} b) :=
+  have h1 : IsGreedyTree w [b, a] (insert b {a}) (PhyloAstral.place {{a}} {a} b) :=
     .step (.single a) (by simpa using hab.symm)
       ⟨{a}, mem_singleton_self _, rfl, fun U' hU' => by rw [mem_singleton.1 hU']⟩
-  have hU : insert b {a} ∈ place {{a}} {a} b := by simp [place]
+  have hU : insert b {a} ∈ PhyloAstral.place {{a}} {a} b := by simp [PhyloAstral.place]
   have hc : c ∉ insert b ({a} : Finset X) := by simp [hac.symm, hbc.symm]
   have h3 : (insert c (insert b ({a} : Finset X))).card < 4 :=
     Finset.card_le_three.trans_lt (by norm_num)
@@ -350,12 +350,13 @@ theorem isGreedyTree_threeLeafTree (w : QuartetTree X → ℝ) {a b c : X} (hab 
       rw [subScore_eq_zero_of_card_lt w _ h3, subScore_eq_zero_of_card_lt w _ h3]⟩
   have eY : insert c (insert b ({a} : Finset X)) = {a, b, c} := by
     rw [pair_comm b a, insert_comm c a, pair_comm c b]
-  have eR : place (place {{a}} {a} b) (insert b {a}) c = Wastral.threeLeafTree a b c := by
+  have eR : PhyloAstral.place (PhyloAstral.place {{a}} {a} b) (insert b {a}) c =
+      Wastral.threeLeafTree a b c := by
     have hba : ¬ insert b ({a} : Finset X) ⊆ {b} := fun h => hab (mem_singleton.1 (h (by simp)))
     have hab' : ¬ insert b ({a} : Finset X) ⊆ {a} :=
       fun h => hab (mem_singleton.1 (h (by simp))).symm
-    simp only [place, image_singleton, subset_refl, ite_true, image_insert, hba, hab', ite_false,
-      eY]
+    simp only [PhyloAstral.place, image_singleton, subset_refl, ite_true, image_insert, hba, hab',
+      ite_false, eY]
     unfold Wastral.threeLeafTree
     rw [pair_comm b a]
     ext V

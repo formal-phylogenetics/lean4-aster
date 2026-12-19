@@ -1,16 +1,16 @@
 module
 
-public import Aster.External.SolisLemus2016.Network
+public import PhyloNetwork.External.SolisLemus2016.Network
 
 /-!
 # Solís-Lemus, Yang, Ané 2016: anomalous unrooted gene trees on four taxa under gene flow
 
 C. Solís-Lemus, M. Yang, C. Ané, *Inconsistency of species-tree methods under gene flow*,
 Syst. Biol. 65 (2016) 843-851, section "Anomalous unrooted gene trees on 4 taxa" (pp. 4-5 of the
-accepted manuscript), Fig. 1 and Table 1. The network is `cycleNet` of
-`Aster.External.SolisLemus2016.Network`, with the arcs `cut`, `hx`, `hy`, `rx`, `ry` of lengths
-`t₁`, `t₂`, `t₃`, `t₄`, `t₅`, and the gene flow `hy` of inheritance `γ`. The paper's model, in
-which each allele takes a parent at a reticulation independently of the others, is the network
+accepted manuscript), Fig. 1 and Table 1. The network is `cycleNet` of lean4-phylo-network
+(`PhyloNetwork.External.SolisLemus2016.Network`), with the arcs `cut`, `hx`, `hy`, `rx`, `ry` of
+lengths `t₁`, `t₂`, `t₃`, `t₄`, `t₅`, and the gene flow `hy` of inheritance `γ`. The paper's model,
+in which each allele takes a parent at a reticulation independently of the others, is the network
 multispecies coalescent with inheritance correlation `ρ = 0`.
 
 * `cf_abcd`: the concordance factor of the major quartet `AB|CD` (p. 5);
@@ -66,9 +66,10 @@ theorem cf_abcd {θ : MetricData E₃} (hθ : cycleNet.IsMetric θ) :
   ring
 
 /-- The minor quartets `CA|BD` (`acbd`) and `CB|AD` (`adbc`) are the alternatives of `AB|CD`. -/
-theorem alternatives_abcd : acbd ∈ abcd.alternatives ∧ adbc ∈ abcd.alternatives :=
-  ⟨QuartetTree.mem_alternatives.2 ⟨by rw [taxa_eq_univ, taxa_eq_univ], by decide⟩,
-    QuartetTree.mem_alternatives.2 ⟨by rw [taxa_eq_univ, taxa_eq_univ], by decide⟩⟩
+theorem alternatives_abcd : acbd ∈ abcd.alternatives ∧ adbc ∈ abcd.alternatives := by
+  have h := QuartetTree.taxa_eq_univ (Fintype.card_fin 4)
+  exact ⟨QuartetTree.mem_alternatives.2 ⟨by rw [h, h], by decide⟩,
+    QuartetTree.mem_alternatives.2 ⟨by rw [h, h], by decide⟩⟩
 
 /-- **The concordance factors of the minor quartets** (Solís-Lemus, Yang, Ané 2016, p. 5):
 `CF_CA|BD = CF_CB|AD = (1 - CF_AB|CD) / 2`, at independent inheritance (`ρ = 0`). -/

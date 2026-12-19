@@ -21,4 +21,4 @@ with `astral:`.
 The identity that twice the score of a binary tree is the sum of the weights of the tripartitions
 at its nodes (each displayed quartet tree is associated with exactly two nodes, Mirarab et al.
 2014, Section 2) is in lean4-phylogenetics
-([`Phylogenetics.IsBinaryTree.exists_two_mul_quartetSupport`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/Tree/AstralDP.lean#L529)) and is used from there.
+([`Phylogenetics.IsBinaryTree.exists_two_mul_quartetSupport`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/Tree/AstralDP.lean#L576)) and is used from there.

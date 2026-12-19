@@ -9,9 +9,9 @@ public import Aster.Search.Algorithm
 
 The Challenge states its theorems with the definitions of `Aster.Defs`, in the namespace
 `AsterChallenge`, which import only Mathlib. The library states the paper's results with the
-definitions of `Phylogenetics`, of lean4-astral and of its own modules, which have the same text.
-This module proves that the two agree, so that the Solution can apply the library's theorems to the
-Challenge's statements.
+definitions of `Phylogenetics`, of lean4-phylo-astral, of lean4-astral and of its own modules, which
+have the same text. This module proves that the two agree, so that the Solution can apply the
+library's theorems to the Challenge's statements.
 
 * Trees, quartet trees and scores: most agree by definition (`isBinaryTree_iff`, `displays_iff`,
   `quartetSupport_eq`, `geneWeight_eq`, `tripartitionWeight_eq`, ...); `isVertexPartition_iff`
@@ -168,7 +168,7 @@ theorem isTripOptimal_iff (w : QuartetTree X → ℝ) (𝔗 : Finset (Finset (Fi
 
 omit [Fintype X] in
 theorem place_eq (R : Finset (Finset X)) (U : Finset X) (i : X) :
-    place R U i = Aster.place R U i := rfl
+    place R U i = PhyloAstral.place R U i := rfl
 
 theorem subScore_eq (w : QuartetTree X → ℝ) (Y : Finset X) (R : Finset (Finset X)) :
     subScore w Y R = Aster.subScore w Y R := rfl
@@ -193,7 +193,7 @@ theorem isGreedyTree_iff (w : QuartetTree X → ℝ) (l : List X) (Y : Finset X)
 /-! ### Nearest-neighbor interchanges -/
 
 theorem isNNIQuad_iff (T : Finset (Finset X)) (A B C D : Finset X) :
-    IsNNIQuad T A B C D ↔ Aster.IsNNIQuad T A B C D := by
+    IsNNIQuad T A B C D ↔ Phylogenetics.IsNNIQuad T A B C D := by
   constructor
   · rintro ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
     exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12⟩
@@ -202,10 +202,10 @@ theorem isNNIQuad_iff (T : Finset (Finset X)) (A B C D : Finset X) :
 
 omit [Fintype X] in
 theorem nni_eq (T : Finset (Finset X)) (A B C D : Finset X) :
-    nni T A B C D = Aster.nni T A B C D := rfl
+    nni T A B C D = Phylogenetics.nni T A B C D := rfl
 
-theorem isNNI_iff (T T' : Finset (Finset X)) : IsNNI T T' ↔ Aster.IsNNI T T' := by
-  unfold IsNNI Aster.IsNNI
+theorem isNNI_iff (T T' : Finset (Finset X)) : IsNNI T T' ↔ Phylogenetics.IsNNI T T' := by
+  unfold IsNNI Phylogenetics.IsNNI
   simp only [isNNIQuad_iff, nni_eq]
 
 theorem nniStep_iff (w : QuartetTree X → ℝ) (T T' : Finset (Finset X)) :

@@ -1,6 +1,7 @@
 module
 
 public import Aster.Framework.Objective
+public import PhyloAstral.Placement
 
 /-!
 # Greedy sequential placement
@@ -16,10 +17,10 @@ A growing tree is a binary rooted tree on the species placed so far, given by it
 arbitrary: the unrooted tree is what matters, and every edge of the unrooted tree is the edge above
 some cluster (the two edges below the root are one edge of the unrooted tree).
 
-* `place R U i`: the species `i` placed on the edge above the cluster `U` (above the root when `U`
-  is the whole tree): a new node joins `U` and the leaf `i`;
-* `IsBinaryClusterTree.place`: placing a new species on any edge of a binary tree gives a binary
-  tree on one more species;
+* `PhyloAstral.place R U i` (lean4-phylo-astral): the species `i` placed on the edge above the
+  cluster `U` (above the root when `U` is the whole tree), with a new node joining `U` and the leaf
+  `i`; placing a new species on any edge of a binary tree gives a binary tree on one more species
+  (`Phylogenetics.IsBinaryClusterTree.place`);
 * `subScore w Y R`: the score of a tree on the species `Y`, the total weight of the quartet trees on
   species of `Y` that it displays; on all the species it is the score of the unrooted tree
   (`subScore_univ`);
@@ -37,84 +38,6 @@ open Finset Phylogenetics
 open scoped Classical
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
-
-/-! ### Placing a species on an edge -/
-
-/-- The species `i` placed on the edge above the cluster `U` of the rooted tree `R`: a new node with
-children `U` and `{i}`, and `i` added to every cluster containing `U`. -/
-def place (R : Finset (Finset X)) (U : Finset X) (i : X) : Finset (Finset X) :=
-  insert {i} (insert U (R.image fun V => if U ⊆ V then insert i V else V))
-
-omit [Fintype X] in
-/-- Clusters that do not contain `U` are unchanged by placing a species above `U`. -/
-private theorem image_eq_self_of_forall {R : Finset (Finset X)} {U : Finset X} (i : X)
-    (h : ∀ V ∈ R, ¬ U ⊆ V) : R.image (fun V => if U ⊆ V then insert i V else V) = R := by
-  ext W
-  simp only [mem_image]
-  constructor
-  · rintro ⟨V, hV, rfl⟩
-    rw [ite_eq_right (h V hV)]
-    exact hV
-  · intro hW
-    exact ⟨W, hW, ite_eq_right (h W hW)⟩
-
-/-- Placing a species above the root of a binary tree: a new root, with children the old root and
-the new leaf. -/
-private theorem _root_.Phylogenetics.IsBinaryClusterTree.place_self {Y : Finset X}
-    {R : Finset (Finset X)} {i : X} (hR : IsBinaryClusterTree univ Y R) (hi : i ∉ Y) :
-    IsBinaryClusterTree univ (insert i Y) (place R Y i) := by
-  have h := IsBinaryClusterTree.node (mem_univ Y) (mem_univ {i}) (disjoint_singleton_right.2 hi)
-    hR (.leaf i)
-  rw [union_comm Y, ← insert_eq, union_comm R, ← insert_eq] at h
-  convert h using 1
-  have hY := hR.self_mem
-  have h' : ∀ V ∈ R.erase Y, ¬ Y ⊆ V := fun V hV hYV =>
-    (mem_erase.1 hV).1 (Subset.antisymm (hR.subset V (mem_erase.1 hV).2) hYV)
-  unfold place
-  conv_lhs => rw [← insert_erase hY, image_insert, ite_eq_left (Subset.refl Y),
-    image_eq_self_of_forall i h', insert_comm Y (insert i Y), insert_erase hY, insert_comm]
-
-/-- **Placement keeps the tree binary** (`aster:placement`). Placing a species `i` not yet in the
-binary tree `R` on the species `Y`, on the edge above any of its clusters, gives a binary tree on
-`Y` and `i`. -/
-theorem _root_.Phylogenetics.IsBinaryClusterTree.place {Y U : Finset X} {R : Finset (Finset X)}
-    {i : X} (hR : IsBinaryClusterTree univ Y R) (hU : U ∈ R) (hi : i ∉ Y) :
-    IsBinaryClusterTree univ (insert i Y) (place R U i) := by
-  induction hR generalizing U with
-  | leaf x =>
-    rw [mem_singleton] at hU
-    subst hU
-    exact (IsBinaryClusterTree.leaf x).place_self hi
-  | @node A B RA RB _ _ hAB hRA hRB ihA ihB =>
-    rcases mem_insert.1 hU with rfl | hU
-    · exact (IsBinaryClusterTree.node (mem_univ A) (mem_univ B) hAB hRA hRB).place_self hi
-    have hiA : i ∉ A := fun h => hi (mem_union_left _ h)
-    have hiB : i ∉ B := fun h => hi (mem_union_right _ h)
-    rcases mem_union.1 hU with hU | hU
-    · have hUA := hRA.subset U hU
-      obtain ⟨x, hx⟩ := hRA.nonempty U hU
-      have hRB' : ∀ V ∈ RB, ¬ U ⊆ V := fun V hV hUV =>
-        disjoint_left.1 hAB (hUA hx) (hRB.subset V hV (hUV hx))
-      have h := IsBinaryClusterTree.node (mem_univ (insert i A)) (mem_univ B)
-        (disjoint_insert_left.2 ⟨hiB, hAB⟩) (ihA hU hiA) hRB
-      rw [insert_union] at h
-      convert h using 1
-      unfold Aster.place
-      rw [image_insert, ite_eq_left (hUA.trans subset_union_left), image_union,
-        image_eq_self_of_forall i hRB',
-        insert_union, insert_union, insert_comm U, insert_comm ({i} : Finset X) (insert i (A ∪ B))]
-    · have hUB := hRB.subset U hU
-      obtain ⟨x, hx⟩ := hRB.nonempty U hU
-      have hRA' : ∀ V ∈ RA, ¬ U ⊆ V := fun V hV hUV =>
-        disjoint_left.1 hAB (hRA.subset V hV (hUV hx)) (hUB hx)
-      have h := IsBinaryClusterTree.node (mem_univ A) (mem_univ (insert i B))
-        (disjoint_insert_right.2 ⟨hiA, hAB⟩) hRA (ihB hU hiB)
-      rw [union_insert] at h
-      convert h using 1
-      unfold Aster.place
-      rw [image_insert, ite_eq_left (hUB.trans subset_union_right), image_union,
-        image_eq_self_of_forall i hRA',
-        union_insert, union_insert, insert_comm U, insert_comm ({i} : Finset X) (insert i (A ∪ B))]
 
 /-! ### The score of a tree on some of the species -/
 
@@ -153,8 +76,8 @@ theorem subScore_univ (w : QuartetTree X → ℝ) (R : Finset (Finset X)) :
 score of the new tree, on `Y` and `i`, is the largest. -/
 def IsGreedyPlacement (w : QuartetTree X → ℝ) (Y : Finset X) (R : Finset (Finset X)) (i : X)
     (R' : Finset (Finset X)) : Prop :=
-  ∃ U ∈ R, R' = place R U i ∧
-    ∀ U' ∈ R, subScore w (insert i Y) (place R U' i) ≤ subScore w (insert i Y) R'
+  ∃ U ∈ R, R' = PhyloAstral.place R U i ∧
+    ∀ U' ∈ R, subScore w (insert i Y) (PhyloAstral.place R U' i) ≤ subScore w (insert i Y) R'
 
 /-- Greedy sequential placement: `IsGreedyTree w l Y R` says that placing the species of the list
 `l`, from its last to its first, greedily one by one from the tree with one species, can produce the
@@ -182,7 +105,7 @@ theorem IsGreedyTree.isBinaryClusterTree {w : QuartetTree X → ℝ} {l : List X
   | single x => exact .leaf x
   | step _ hi hp ih =>
     obtain ⟨U, hU, rfl, -⟩ := hp
-    exact ih.place hU hi
+    exact ih.place hi hU
 
 /-- **Sequential placement can run in any order** (`aster:placement`). For every nonempty list of
 distinct species, greedy placement in its order produces a tree on its species. -/
@@ -197,7 +120,7 @@ theorem exists_isGreedyTree (w : QuartetTree X → ℝ) {l : List X} (hl : l ≠
     obtain ⟨R, hR⟩ := ih hl' hnd
     have hi : i ∉ l.toFinset := fun h => hil (List.mem_toFinset.1 h)
     obtain ⟨U, hU, hmax⟩ := R.exists_max_image
-      (fun U => subScore w (insert i l.toFinset) (place R U i))
+      (fun U => subScore w (insert i l.toFinset) (PhyloAstral.place R U i))
       ⟨_, hR.isBinaryClusterTree.self_mem⟩
     rw [List.toFinset_cons]
     exact ⟨_, .step hR hi ⟨U, hU, rfl, hmax⟩⟩

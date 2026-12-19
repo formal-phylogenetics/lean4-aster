@@ -53,8 +53,8 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 restricted to the quartet trees on `Y`. -/
 theorem subScore_eq_quartetSupport_restrictWeight (w : QuartetTree X → ℝ) (Y : Finset X)
     (R : Finset (Finset X)) :
-    subScore w Y R = quartetSupport (Wastral.restrictWeight Y w) R := by
-  unfold subScore quartetSupport Wastral.restrictWeight Displays
+    subScore w Y R = quartetSupport (PhyloAstral.restrictWeight Y w) R := by
+  unfold subScore quartetSupport PhyloAstral.restrictWeight Displays
   refine sum_congr rfl fun s _ => ?_
   by_cases h1 : s.taxa ⊆ Y <;> by_cases h2 : ∃ V ∈ R, V ∩ s.taxa ∈ s.val <;> simp [h1, h2]
 
@@ -71,9 +71,9 @@ theorem IsGreedyPlacement.agrees_of_dominates {w : QuartetTree X → ℝ} {S : F
     (hp : IsGreedyPlacement w Y R i R') : Wastral.Agrees R' (insert i Y) S := by
   obtain ⟨U', hU', rfl, hmax⟩ := hp
   obtain ⟨U, hU, hUS⟩ := Wastral.exists_place_agrees hS hR hi hRS
-  have hbin : IsBinaryClusterTree univ (insert i Y) (place R U' i) := hR.place hU' hi
-  have hu : ∀ s s', Displays (place R U' i) s → Displays (place R U' i) s' →
-      s.taxa = s'.taxa → s = s' :=
+  have hbin : IsBinaryClusterTree univ (insert i Y) (PhyloAstral.place R U' i) := hR.place hi hU'
+  have hu : ∀ s s', Displays (PhyloAstral.place R U' i) s →
+      Displays (PhyloAstral.place R U' i) s' → s.taxa = s'.taxa → s = s' :=
     fun _ _ h h' e => Wastral.displays_eq_of_nested_or_disjoint hbin.laminar h h' e
   by_contra hnot
   obtain ⟨s, hsY, hds, hnds⟩ := Wastral.exists_of_not_agrees hS hu hnot
@@ -83,8 +83,7 @@ theorem IsGreedyPlacement.agrees_of_dominates {w : QuartetTree X → ℝ} {S : F
     (fun s s' h h' e => hS.isUnrootedTree.displays_unique h h' e)
     (fun s _ hs r hr => hm s hs r hr)).2 ⟨s, hsY, hds, hnds⟩
   have hle := hmax U hU
-  have e : place R U i = Wastral.place R U i := rfl
-  rw [subScore_eq_quartetSupport_restrictWeight, subScore_eq_quartetSupport_restrictWeight, e,
+  rw [subScore_eq_quartetSupport_restrictWeight, subScore_eq_quartetSupport_restrictWeight,
     Wastral.quartetSupport_restrictWeight_congr hUS] at hle
   linarith
 

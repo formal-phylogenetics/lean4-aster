@@ -51,10 +51,10 @@ leaf of some gene tree. Then the tree that `Place` (Algorithm S1) returns is a p
 theorem thm3 {k : ℕ} {𝒢 : Fin k → Wastral.GeneTreeData X} {R : Finset (Finset X)} {LS : Finset X}
     {i : X} (hG : ∀ g, (𝒢 g).tree.leaves.Nodup) (hR : IsBinaryClusterTree univ LS R)
     (hi : i ∉ LS) (hcov : ∀ j ∈ LS ∪ {i}, ∃ g, j ∈ (𝒢 g).leafSet) :
-    (Wastral.placeSpecies 𝒢 R LS i).tree ∈ Wastral.placements R i ∧
+    (Wastral.placeSpecies 𝒢 R LS i).tree ∈ PhyloAstral.placements R i ∧
       (Wastral.placeSpecies 𝒢 R LS i).tree =
-        Wastral.place R (Wastral.placeSpecies 𝒢 R LS i).node i ∧
-      ∀ P ∈ Wastral.placements R i, Wastral.treeScore 𝒢 (LS ∪ {i}) P ≤
+        PhyloAstral.place R (Wastral.placeSpecies 𝒢 R LS i).node i ∧
+      ∀ P ∈ PhyloAstral.placements R i, Wastral.treeScore 𝒢 (LS ∪ {i}) P ≤
         Wastral.treeScore 𝒢 (LS ∪ {i}) (Wastral.placeSpecies 𝒢 R LS i).tree :=
   Wastral.placeSpecies_optimal hG hR hi hcov
 

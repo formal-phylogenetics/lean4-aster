@@ -6,8 +6,8 @@ public meta import Lean.DocString
 -- traversal (the module system hides them from a plain `import`): every module of `Aster/`
 -- (`Basic/`, `External/` and the paper's library), the paper's Solution in `palomar/`, and every
 -- module of the libraries that this repository requires (`Phylogenetics`, `PhyloSpeciesTree`,
--- `PhyloNetwork`, `Astral`, `Allman2011`, `Wastral`, `AstralII`, `AstralIII`, `AstralPro`,
--- `AstralMulti`, `Caster` and `Complexity`) but the two of `Wastral` that `scripts/gen_audit.py` names in
+-- `PhyloNetwork`, `PhyloAstral`, `Astral`, `Allman2011`, `Wastral`, `AstralII`, `AstralIII`,
+-- `AstralPro`, `AstralMulti`, `Caster` and `Complexity`) but the two of `Wastral` that `scripts/gen_audit.py` names in
 -- `SKIP`, and no Challenge, which holds a copy of the paper's definitions. The lines are generated
 -- by `scripts/gen_audit.py` from `scripts/Audit.lean.in`.
 import all Aster.Bridge
@@ -17,7 +17,6 @@ import all Aster.External.Mirarab2014.Astral
 import all Aster.External.MirarabWarnow2015.Polytomies
 import all Aster.External.RabieeEtAl2019.Consistency
 import all Aster.External.SolisLemus2016.FourTaxa
-import all Aster.External.SolisLemus2016.Network
 import all Aster.External.Zhang2025.Bridge
 import all Aster.External.Zhang2025.Models
 import all Aster.External.Zhang2025.Pair
@@ -70,12 +69,23 @@ import all Phylogenetics.Computation.FiveTaxa
 import all Phylogenetics.Computation.FourTaxa
 import all Phylogenetics.Computation.ThreeTaxa
 import all Phylogenetics.Computation.Toolkit
+import all Phylogenetics.ForMathlib.Algebra.BigOperators.List
 import all Phylogenetics.ForMathlib.Analysis.AnalyticZeroSet
 import all Phylogenetics.ForMathlib.Analysis.MatrixExponential
+import all Phylogenetics.ForMathlib.Analysis.SpecialFunctions.GibbsInequality
+import all Phylogenetics.ForMathlib.Combinatorics.SimpleGraph.DeleteEdges
+import all Phylogenetics.ForMathlib.Data.Fin.Basic
+import all Phylogenetics.ForMathlib.Data.Fin.VecNotation
+import all Phylogenetics.ForMathlib.Data.Finset.Basic
+import all Phylogenetics.ForMathlib.Data.Finset.Card
+import all Phylogenetics.ForMathlib.Data.Matrix.Mul
+import all Phylogenetics.ForMathlib.Data.Set.Card
+import all Phylogenetics.ForMathlib.Logic.Relation
 import all Phylogenetics.ForMathlib.MeasureTheory.CountablePiecewise
 import all Phylogenetics.ForMathlib.MeasureTheory.HaarPreimage
 import all Phylogenetics.ForMathlib.MeasureTheory.WithTop
 import all Phylogenetics.ForMathlib.Probability.Distributions.Exponential
+import all Phylogenetics.ForMathlib.Probability.Distributions.Gaussian
 import all Phylogenetics.ForMathlib.Probability.Independence.Pi
 import all Phylogenetics.ForMathlib.Probability.UniformOn
 import all Phylogenetics.Graph.Basic
@@ -106,6 +116,10 @@ import all Phylogenetics.MSC.Times.Basic
 import all Phylogenetics.MSC.Times.Defs
 import all Phylogenetics.MSC.Times.Marginal
 import all Phylogenetics.MSC.Times.Topology
+import all Phylogenetics.Models.Distribution
+import all Phylogenetics.Models.Pruning
+import all Phylogenetics.Models.SiteLaw
+import all Phylogenetics.Models.Substitution
 import all Phylogenetics.NMSC.Analytic
 import all Phylogenetics.NMSC.Basic
 import all Phylogenetics.NMSC.ChoiceMetric
@@ -176,9 +190,6 @@ import all Phylogenetics.Network.PendantCuts
 import all Phylogenetics.Network.Quartets
 import all Phylogenetics.Network.Semidirected
 import all Phylogenetics.Network.TreeOfBlobs
-import all Phylogenetics.Tree.Amalgamation.Cases
-import all Phylogenetics.Tree.Amalgamation.Conquer
-import all Phylogenetics.Tree.Amalgamation.Graph
 import all Phylogenetics.Tree.AstralDP
 import all Phylogenetics.Tree.Defs
 import all Phylogenetics.Tree.Detach
@@ -186,14 +197,19 @@ import all Phylogenetics.Tree.FourPoint
 import all Phylogenetics.Tree.GeneTree.AnchorNode
 import all Phylogenetics.Tree.GeneTree.Annotate
 import all Phylogenetics.Tree.GeneTree.Basic
+import all Phylogenetics.Tree.GeneTree.Quartets
 import all Phylogenetics.Tree.GeneTree.Timed
 import all Phylogenetics.Tree.GeneTree.TimedInduce
 import all Phylogenetics.Tree.GeneTree.TimedPaths
+import all Phylogenetics.Tree.GeneTree.Vertices
 import all Phylogenetics.Tree.Metric
+import all Phylogenetics.Tree.NNI
 import all Phylogenetics.Tree.NeighborJoining
+import all Phylogenetics.Tree.RobinsonFoulds
 import all Phylogenetics.Tree.Splice
 import all Phylogenetics.Tree.Splits
 import all Phylogenetics.Tree.SplitsEquivalence
+import all Phylogenetics.Tree.Star
 import all Phylogenetics.Tree.XTree
 import all PhyloSpeciesTree
 import all PhyloNetwork
@@ -204,6 +220,7 @@ import all PhyloNetwork.External.MitchellAllmanRhodes2019.T3Density
 import all PhyloNetwork.External.MitchellAllmanRhodes2019.T3Limit
 import all PhyloNetwork.External.MitchellAllmanRhodes2019.T3Test
 import all PhyloNetwork.External.Rhodes2020.Theorem2
+import all PhyloNetwork.External.SolisLemus2016.Network
 import all PhyloNetwork.ForMathlib.Analysis.SpecialFunctions.EntropyExcess
 import all PhyloNetwork.ForMathlib.Analysis.SpecialFunctions.Erf
 import all PhyloNetwork.ForMathlib.Probability.GaussianPlane
@@ -214,6 +231,7 @@ import all PhyloNetwork.InducedSplits
 import all PhyloNetwork.Level1Blobs
 import all PhyloNetwork.Level1Blocks
 import all PhyloNetwork.Level1CF
+import all PhyloNetwork.NMSCChain.AtRoot
 import all PhyloNetwork.NMSCChain
 import all PhyloNetwork.Testing.Combining
 import all PhyloNetwork.Testing.Defs
@@ -228,6 +246,12 @@ import all PhyloNetwork.Testing.Trinomial.Statistics
 import all PhyloNetwork.Testing.Trinomial.Tests
 import all PhyloNetwork.Testing.Trinomial.Whiten
 import all PhyloNetwork.Wedge
+import all PhyloAstral
+import all PhyloAstral.Dominance
+import all PhyloAstral.External.SayyariMirarab2016.LocalPP
+import all PhyloAstral.ForMathlib.Probability.Distributions.Beta
+import all PhyloAstral.NodeDP
+import all PhyloAstral.Placement
 import all Astral.Approach.Coalescent
 import all Astral.Approach.Hardness
 import all Astral.Approach.MQSST

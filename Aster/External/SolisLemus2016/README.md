@@ -31,7 +31,7 @@ gene flow scenarios (Solís-Lemus et al. 2016)".
 
 | File | Statements |
 | --- | --- |
-| [`Network.lean`](Network.lean) | the network `cycleNet` (`isPhylogenetic_cycleNet`, `indegree_cycleNet`), its valid parameters (`isMetric_cycleNet`), the cut edge (`inducedCutSplit_abcd`), the concordance factor of `AB\|CD` for every inheritance correlation `0 ≤ ρ ≤ 1` (`nmscCF_cycleNet_abcd`), and of the two other quartet trees (`nmscCF_alternative_eq`) |
+| [`PhyloNetwork.External.SolisLemus2016.Network`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/6aed3ba9d8bad383dbc1d65da8eb1ca54e4ef6aa/PhyloNetwork/External/SolisLemus2016/Network.lean), in lean4-phylo-network | the network `cycleNet` (`isPhylogenetic_cycleNet`, `indegree_cycleNet`), its valid parameters (`isMetric_cycleNet`), the cut edge (`inducedCutSplit_abcd`), the concordance factor of `AB\|CD` for every inheritance correlation `0 ≤ ρ ≤ 1` (`nmscCF_cycleNet_abcd`), and of the two other quartet trees (`nmscCF_alternative_eq`) |
 | [`FourTaxa.lean`](FourTaxa.lean) | the paper's statements: `cf_abcd` (p. 5), `cf_alternatives` (p. 5), `no_anomaly_common` (pp. 11-12), `slMetric` and `isMetric_slMetric` (Table 1, set 1, `γ = 0.3`), `majorChoice` and `displays_major` (Fig. 1), `cf_slMetric` and `cf_slMetric_bounds` (Table 1), `anomaly` and `anomaly_displayCF` |
 
 The main theorem, in the namespace `External.SolisLemus2016`:
@@ -55,14 +55,14 @@ How the Lean forms relate to the paper's:
   `t4`, `t5`), nonnegative lengths on the hybrid arcs (`t2`, `t3`, so `t3 = 0` is allowed), and
   `0 < γ < 1`. The paper states the formula without a range.
 * **`ρ = 0` is the paper's independent inheritance.** The network multispecies coalescent of
-  lean4-phylogenetics ([`Phylogenetics.geneTreeDist`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/10b63503e039bd264af3d7a6f9b680b67d77fb00/Phylogenetics/NMSC/Defs.lean#L94)) has an inheritance correlation `ρ`: the
+  lean4-phylogenetics ([`Phylogenetics.geneTreeDist`](https://github.com/formal-phylogenetics/lean4-phylogenetics/blob/20f36114cc17a2e4a40c12185693c7ceef19c1ce/Phylogenetics/NMSC/Defs.lean#L94)) has an inheritance correlation `ρ`: the
   lineages at a reticulation choose parents by a Pólya urn, independently at `ρ = 0`, which is the
   model of Yu et al. that the paper uses, and all together at `ρ = 1`, which is Kubatko's model of
   the Discussion.
 * **The concordance factor** of a quartet tree is the probability that a gene tree displays it,
   `nmscCF`. It is, by definition, `displayCF (geneTreeDist cycleNet θ ρ) unroot`
   (`displayCF_eq_nmscCF`), the form in which lean4-astral states the consistency of ASTRAL
-  ([`Astral.Approach.Theorem2`](https://github.com/formal-phylogenetics/lean4-astral/blob/7653289da44010a21c215befe2d715092b89b957/Astral/Approach/Theorem2.lean)), so `anomaly_displayCF` states the anomaly in that form.
+  ([`Astral.Approach.Theorem2`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Theorem2.lean)), so `anomaly_displayCF` states the anomaly in that form.
 * **The major tree** is the tree displayed by `majorChoice`, the parent choice that keeps `hx` at
   the reticulation (`RootedNetwork.displayedSides`); under `slMetric`, `hx` has inheritance
   `7/10 > 1/2` (`majorChoice_h`). The other displayed tree, which keeps `hy`, also displays
@@ -71,10 +71,9 @@ How the Lean forms relate to the paper's:
 
 ## The argument
 
-1. **The concordance factor, from the coalescent.** `nmscCF_cycleNet_abcd` follows the lineages
-   from the taxa to the root with the chain of [`PhyloNetwork.NMSCChain`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/b50faaff58b25bb82738ceda317768bdbd857111/PhyloNetwork/NMSCChain.lean). The computation is that
-   of lean4-ectoblob's `Ectoblob.Remark33Counterexample` for the same network, adapted here; the
-   formula's published form, for every `ρ`, is Example 1 of Ané, Fogg, Allman, Baños, Rhodes,
+1. **The concordance factor, from the coalescent.** `nmscCF_cycleNet_abcd`, in lean4-phylo-network,
+   follows the lineages from the taxa to the root with the chain of [`PhyloNetwork.NMSCChain`](https://github.com/formal-phylogenetics/lean4-phylo-network/blob/6aed3ba9d8bad383dbc1d65da8eb1ca54e4ef6aa/PhyloNetwork/NMSCChain.lean).
+   The formula's published form, for every `ρ`, is Example 1 of Ané, Fogg, Allman, Baños, Rhodes,
    J. Math. Biol. 88 (2024). The lineages of `A` and `B` coalesce on `cut` with
    probability `1 - e^{-t1}`, which gives `AB|CD`. Otherwise both take `hx` (probability
    `(1 - γ)²` at `ρ = 0`) and coalesce there with probability `1 - e^{-t2}`, or else meet `C` at `x`

@@ -16,8 +16,8 @@ outputs of the search). They are in the namespace `AsterChallenge`, with the Cha
 
 This module imports exactly what the Challenge imports: Lean, Mathlib, and nothing from this
 project, from `Phylogenetics` or from any other repository of the collection. The library uses the
-definitions of `Phylogenetics`, of lean4-astral and of its own modules, which have the same text,
-and proves that the two agree (`Aster.Bridge`).
+definitions of `Phylogenetics`, of lean4-phylo-astral, of lean4-astral and of its own modules, which
+have the same text, and proves that the two agree (`Aster.Bridge`).
 -/
 
 @[expose] public noncomputable section

@@ -71,7 +71,7 @@ sources:
     type: "article"
     location: "Systematic Biology 65(5) (2016) 843-851, https://doi.org/10.1093/sysbio/syw030"
     relationship: "background"
-    note: "The concordance factors of the network of their Fig. 1 and the anomaly of their Table 1. Stated and proved in Aster/External/SolisLemus2016 under the network multispecies coalescent of lean4-phylogenetics."
+    note: "The concordance factors of the network of their Fig. 1 and the anomaly of their Table 1. Stated and proved in Aster/External/SolisLemus2016, from the network and its concordance factors in lean4-phylo-network (PhyloNetwork/External/SolisLemus2016/Network.lean), under the network multispecies coalescent of lean4-phylogenetics."
   - title: "CASTER: Direct species tree inference from whole-genome alignments"
     authors:
       - "Chao Zhang"
@@ -131,7 +131,7 @@ sources:
 related_formalizations:
   - id: "https://github.com/formal-phylogenetics/lean4-phylogenetics"
     relationship: "dependency"
-    note: "Trees as split families, quartet trees and their scores, ASTRAL's dynamic program, the multispecies coalescent and the network multispecies coalescent."
+    note: "Trees as split families, quartet trees and their scores, nearest-neighbor interchanges, ASTRAL's dynamic program, the multispecies coalescent on topologies and with coalescence times, and the network multispecies coalescent."
   - id: "https://github.com/formal-phylogenetics/lean4-astral"
     relationship: "dependency"
     note: "The formalization of ASTRAL (Mirarab et al. 2014), whose theorems prove the results of ASTRAL that the paper restates."
@@ -140,7 +140,10 @@ related_formalizations:
     note: "The four-taxon gene tree probabilities of Allman, Degnan and Rhodes 2011, through lean4-astral."
   - id: "https://github.com/formal-phylogenetics/lean4-phylo-network"
     relationship: "dependency"
-    note: "Concordance factors of networks along chains, for the network of Solís-Lemus, Yang and Ané 2016."
+    note: "Concordance factors of networks along chains, and the network of Solís-Lemus, Yang and Ané 2016 with its concordance factors."
+  - id: "https://github.com/formal-phylogenetics/lean4-phylo-astral"
+    relationship: "dependency"
+    note: "The library of ASTRAL and the methods built on it: the placement of a species on a rooted binary tree, which ASTER's sequential placement uses, and the weights restricted to the species placed so far."
 
   - id: "https://github.com/formal-phylogenetics/lean4-wastral"
     relationship: "dependency"
@@ -156,7 +159,7 @@ related_formalizations:
     note: "The formalization of ASTRAL-II (Mirarab, Warnow 2015), for the score of gene trees with polytomies and the weights of tripartitions."
   - id: "https://github.com/formal-phylogenetics/lean4-caster"
     relationship: "dependency"
-    note: "The formalization of CASTER (Zhang, Nielsen, Mirarab 2025), whose theorems prove CASTER's Theorem 1, with the multispecies coalescent with times and rates of lean4-wastral, and its counting formulas."
+    note: "The formalization of CASTER (Zhang, Nielsen, Mirarab 2025), whose theorems prove CASTER's Theorem 1, with the multispecies coalescent with times of lean4-phylogenetics and the rates of lean4-wastral, and its counting formulas."
   - id: "https://github.com/formal-phylogenetics/lean4-astral-multi"
     relationship: "dependency"
     note: "The formalization of ASTRAL-multi (Rabiee, Sayyari, Mirarab 2019), for its consistency with several individuals per species."
@@ -273,4 +276,4 @@ alignment:
       status: "proved"
       note: "On k copies of a binary gene tree, the tree has score k C(n, 4); ties the Challenge's definitions of displays and of the score to their meaning."
 
-acknowledgements: "Built on Lean 4, Mathlib, lean4-phylogenetics, lean4-phylo-network, lean4-astral and lean4-allman2011. The formalization follows the paper by C. Zhang, R. Nielsen and S. Mirarab, and the sources it cites."
+acknowledgements: "Built on Lean 4, Mathlib, lean4-phylogenetics, lean4-phylo-network, lean4-phylo-astral, lean4-astral and lean4-allman2011. The formalization follows the paper by C. Zhang, R. Nielsen and S. Mirarab, and the sources it cites."

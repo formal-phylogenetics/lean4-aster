@@ -6,8 +6,8 @@ public meta import Lean.DocString
 -- traversal (the module system hides them from a plain `import`): every module of `Aster/`
 -- (`Basic/`, `External/` and the paper's library), the paper's Solution in `palomar/`, and every
 -- module of the libraries that this repository requires (`Phylogenetics`, `PhyloSpeciesTree`,
--- `PhyloNetwork`, `Astral`, `Allman2011`, `Wastral`, `AstralII`, `AstralIII`, `AstralPro`,
--- `AstralMulti`, `Caster` and `Complexity`) but the two of `Wastral` that `scripts/gen_audit.py` names in
+-- `PhyloNetwork`, `PhyloAstral`, `Astral`, `Allman2011`, `Wastral`, `AstralII`, `AstralIII`,
+-- `AstralPro`, `AstralMulti`, `Caster` and `Complexity`) but the two of `Wastral` that `scripts/gen_audit.py` names in
 -- `SKIP`, and no Challenge, which holds a copy of the paper's definitions. The lines are generated
 -- by `scripts/gen_audit.py` from `scripts/Audit.lean.in`.
 -- IMPORTS --

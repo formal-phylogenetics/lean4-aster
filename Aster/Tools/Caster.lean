@@ -104,7 +104,7 @@ omit [Fintype X] in
 theorem casterWeight_quartetTree (π : Base → ℝ) {a b c d : X}
     (h : #({a, b, c, d} : Finset X) = 4) (m : X → Base) :
     casterWeight π (quartetTree a b c d h) m = siteWeight π (m a) (m b) (m c) (m d) := by
-  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := ne_of_card_four h
+  obtain ⟨hab, hac, had, hbc, hbd, hcd⟩ := Finset.ne_of_card_four h
   have hne : ({a, b} : Finset X) ≠ {c, d} := by
     intro e
     have : a ∈ ({c, d} : Finset X) := e ▸ mem_insert_self a {b}
@@ -190,7 +190,7 @@ score tends to one as the number `k` of sites grows. From CASTER's Theorem 1
 theorem caster_site_consistent {σ : SpeciesTree X} (hσ : σ.IsBinary) {Ω' : Type*}
     [MeasurableSpace Ω'] {ν : Measure Ω'} {ρ : Ω' → Wastral.MSCRateField X}
     (hρ : Caster.IsRateLaw ν ρ) {π : Ω' → Nucleotide → ℝ} {κ : Ω' → ℝ}
-    (hπ : ∀ ω, IsPosDistribution (π ω)) (hκ : ∀ ω, 0 ≤ κ ω)
+    (hπ : ∀ ω, IsPosDist (π ω)) (hκ : ∀ ω, 0 ≤ κ ω)
     (hπm : ∀ x, Measurable fun ω => π ω x) (hκm : Measurable κ) :
     Tendsto (fun k => Measure.infinitePi (fun _ : ℕ => Caster.siteGeneLaw σ ν ρ
           (fun ω => ⟨π ω, Phylogenetics.f84Rate (π ω) (κ ω), Caster.f84Weight (π ω)⟩))
