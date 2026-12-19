@@ -70,14 +70,12 @@ variable {X : Type*} [Fintype X] [DecidableEq X]
 (`aster:same-strategy`): "ASTER leverages the same underlying strategy to find the optimal species
 tree topology for all these methods". For every weighting `w`, wASTRAL's score (1) of a tree,
 `Σ_G Σ_{q ∈ Q(T)} w_G(q)`, is ASTER's score of the tree for the weights `Σ_G w_G(q)` of the quartet
-trees. -/
+trees: lean4-wastral's `Wastral.score_eq_quartetSupport`, with the weights restricted to all the
+species (`PhyloAstral.restrictWeight_univ`). -/
 theorem wastral_score_eq (w : Wastral.GeneTreeData X → QuartetTree X → ℝ) {k : ℕ}
     (𝒢 : Fin k → Wastral.GeneTreeData X) (T : Finset (Finset X)) :
     Wastral.score w 𝒢 T = quartetSupport (fun s => ∑ g, w (𝒢 g) s) T := by
-  unfold Wastral.score quartetSupport
-  rw [Finset.sum_comm]
-  refine sum_congr rfl fun s _ => ?_
-  split_ifs <;> simp
+  rw [Wastral.score_eq_quartetSupport, PhyloAstral.restrictWeight_univ]
 
 /-- **wASTRAL weights gene trees by their branch lengths and supports** (`sec-wastral:weights`):
 "Zhang and Mirarab (2022b) introduced the alternative approach of weighting gene trees based on
@@ -233,7 +231,7 @@ theorem wastral_consistent_length {lam : ℝ} (hlam : 0 ≤ lam) (σ : SpeciesTr
               (fun g : Fin k => (Wastral.mscNaiveGeneTree lam σ (ω g)).withSupportOne) univ r Ti
                 π).1 = unroot σ.clusters}) atTop (𝓝 1) :=
   ⟨(wastral_length_isQuartetConsistent hlam σ hσ hX).tendsto_optimal
-      (Wastral.SpeciesTree.isBinaryTree_unroot hσ),
+      (SpeciesTree.isBinaryTree_unroot hσ),
     (External.ZhangMirarab2022b.rem1_mscNaive hlam σ hσ hX).2,
     External.ZhangMirarab2022b.rem2_mscNaive hlam σ hσ⟩
 
@@ -287,7 +285,7 @@ theorem wastral_consistent_length_variable (hlam : 0 ≤ lam) (σ : SpeciesTree 
               (fun g : Fin k => (Wastral.mscVariableGeneTree σ ρ (ω g)).withSupportOne) univ r Ti
                 π).1 = unroot σ.clusters}) atTop (𝓝 1) :=
   ⟨(wastral_length_variable_isQuartetConsistent hlam σ hσ hX hρ).tendsto_optimal
-      (Wastral.SpeciesTree.isBinaryTree_unroot hσ),
+      (SpeciesTree.isBinaryTree_unroot hσ),
     (External.ZhangMirarab2022b.rem1_mscVariable hlam σ hσ hX hρ).2,
     External.ZhangMirarab2022b.rem2_mscVariable hlam σ hσ hρ⟩
 

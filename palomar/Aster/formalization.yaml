@@ -24,8 +24,9 @@ project:
     divide-and-conquer, consistency), ASTRAL-II (polytomies), ASTRAL-III (running time), ASTRAL-Pro
     (its score as ASTER's objective, consistency under duplication and loss, agreement with ASTRAL on
     single-copy gene trees), ASTRAL-multi (consistency) and CASTER (its Theorem 1, consistency under
-    the multispecies coalescent with rates varying across genes and branches; its counting
-    formulas), from the formalizations of those papers;
+    the multispecies coalescent with rates varying across genes and branches; its step on one gene
+    tree for single sites; the inclusions between its models; its counting formulas), from the
+    formalizations of those papers;
     the four-taxon theorem of the multispecies coalescent and its failure under gene flow
     (Solís-Lemus, Yang, Ané 2016, at their parameters); CASTER's substitution models and the expected
     site and pair weights on one gene tree under F84, JC69 and the lumpable models, with a
@@ -80,7 +81,7 @@ sources:
     type: "article"
     location: "Science 387 (2025) eadk9688, https://doi.org/10.1126/science.adk9688"
     relationship: "background"
-    note: "The substitution models and the expected site and pair weights on one gene tree (the step of Theorem 1 without deep coalescence), with the weights of ASTER's implementation, proved in Aster/External/Zhang2025; Theorem 1 with its average over the multispecies coalescent, its counting formulas and the parameters of its models, restated there and proved from lean4-caster."
+    note: "The substitution models and the weights of CASTER-site, defined in Aster/External/Zhang2025 and bridged to lean4-caster's. The step of Theorem 1 on one gene tree for single sites under F84 and JC69 (Proposition 2), with the counterexample to the F84 weights as printed, and the inclusions between the models, restated there and proved from lean4-caster through these bridges, as are Theorem 1 with its average over the multispecies coalescent, its counting formulas and the parameters of its models. The expected F84 site weights themselves, and the expected pair weights on one gene tree with the weights of ASTER's implementation, proved in Aster/External/Zhang2025."
 
   - title: "Weighting by Gene Tree Uncertainty Improves Accuracy of Quartet-based Species Trees"
     authors:
@@ -143,7 +144,7 @@ related_formalizations:
     note: "Concordance factors of networks along chains, and the network of Solís-Lemus, Yang and Ané 2016 with its concordance factors."
   - id: "https://github.com/formal-phylogenetics/lean4-phylo-astral"
     relationship: "dependency"
-    note: "The library of ASTRAL and the methods built on it: the placement of a species on a rooted binary tree, which ASTER's sequential placement uses, and the weights restricted to the species placed so far."
+    note: "The library of ASTRAL and the methods built on it: the placement of a species on a rooted binary tree, which ASTER's sequential placement uses, the weights restricted to the species placed so far, and the dominance of a tree's quartet trees, under which it is the only binary tree of largest score."
 
   - id: "https://github.com/formal-phylogenetics/lean4-wastral"
     relationship: "dependency"
@@ -159,7 +160,7 @@ related_formalizations:
     note: "The formalization of ASTRAL-II (Mirarab, Warnow 2015), for the score of gene trees with polytomies and the weights of tripartitions."
   - id: "https://github.com/formal-phylogenetics/lean4-caster"
     relationship: "dependency"
-    note: "The formalization of CASTER (Zhang, Nielsen, Mirarab 2025), whose theorems prove CASTER's Theorem 1, with the multispecies coalescent with times of lean4-phylogenetics and the rates of lean4-wastral, and its counting formulas."
+    note: "The formalization of CASTER (Zhang, Nielsen, Mirarab 2025), whose theorems prove CASTER's Theorem 1, with the multispecies coalescent with times of lean4-phylogenetics and the rates of lean4-wastral, its step on one gene tree for single sites, the inclusions between its models, and its counting formulas."
   - id: "https://github.com/formal-phylogenetics/lean4-astral-multi"
     relationship: "dependency"
     note: "The formalization of ASTRAL-multi (Rabiee, Sayyari, Mirarab 2019), for its consistency with several individuals per species."

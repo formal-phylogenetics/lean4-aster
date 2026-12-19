@@ -62,7 +62,7 @@ How the Lean forms relate to the paper's:
 * **The concordance factor** of a quartet tree is the probability that a gene tree displays it,
   `nmscCF`. It is, by definition, `displayCF (geneTreeDist cycleNet θ ρ) unroot`
   (`displayCF_eq_nmscCF`), the form in which lean4-astral states the consistency of ASTRAL
-  ([`Astral.Approach.Theorem2`](https://github.com/formal-phylogenetics/lean4-astral/blob/d68d0b0231e9543312c152d9680689a1b6442fc6/Astral/Approach/Theorem2.lean)), so `anomaly_displayCF` states the anomaly in that form.
+  ([`Astral.Approach.Theorem2`](https://github.com/formal-phylogenetics/lean4-astral/blob/318df7cf88593066f667bf8f1f00092baa461201/Astral/Approach/Theorem2.lean)), so `anomaly_displayCF` states the anomaly in that form.
 * **The major tree** is the tree displayed by `majorChoice`, the parent choice that keeps `hx` at
   the reticulation (`RootedNetwork.displayedSides`); under `slMetric`, `hx` has inheritance
   `7/10 > 1/2` (`majorChoice_h`). The other displayed tree, which keeps `hy`, also displays

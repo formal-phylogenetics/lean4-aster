@@ -222,7 +222,8 @@ scheme `s ω` that is LM1, LM2 or LM3 (lean4-caster's `Caster.lm1Rate`, Eq. S1, 
 the exchange of `G` with `T` and with `C`), with admissible parameters and the weights of CASTER's
 fig. S2, its frequencies, rate matrix and weights measurable in `ω`. Each LM model is a GTR model
 strongly lumpable into two pairs of bases; LM1 contains TN93
-(`External.Zhang2025.isLM_RY_of_isTN93`; for lean4-caster's matrices, `Caster.isLM1_of_isTN93`).
+(`External.Zhang2025.isLM_RY_of_isTN93`, from lean4-caster's `Caster.isLM1_of_isTN93` for its
+matrices).
 Its seven parameters, the frequencies and `α, β, γ, δ`, are determined by its rate matrix, and a
 common factor of `α, β, γ, δ` is a factor of the matrix (`External.Zhang2025.caster_lm1_params`,
 `External.Zhang2025.caster_lm23_params`): ASTER's six leave out this overall rate.

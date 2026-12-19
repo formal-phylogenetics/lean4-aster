@@ -40,9 +40,9 @@ astral:supp:W	claim	0
 solislemus2016:cf	claim	0
 solislemus2016:anomaly	claim	0	solislemus2016:cf
 # Results of lean4-caster (Zhang, Nielsen, Mirarab 2025, CASTER), restated in
-# Aster/External/Zhang2025/ (Theorem1, Scoring, Parameters) and proved from it. The statements of
-# Site.lean, Pair.lean and Models.lean carry the labels of the claims of CASTER they state, and are
-# proved here by this repository's own arguments.
+# Aster/External/Zhang2025/ and proved from it (Theorem1, Scoring, Parameters; Prop2 and Inclusions
+# through the bridges of Bridge). The statements of Site.lean and Pair.lean carry the labels of the
+# claims of CASTER they state, and are proved by this repository's own arguments.
 caster:prop2	proposition	0
 caster:lem1	lemma	0
 caster:supp:lm23-lumpable	claim	0

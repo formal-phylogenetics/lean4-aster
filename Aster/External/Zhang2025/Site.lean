@@ -25,28 +25,25 @@ from the equilibrium distribution.
   class (purine or pyrimidine) of `x`, when `y` is in that class. The branch length is in units in
   which the rate of redrawing a base from `π` is one; a rate that varies along the branch, across
   branches or across sites changes only the lengths;
-* `patternProb`: the distribution of the site pattern on the gene tree `ab|cd`;
+* `patternProb`, `expectedWeight`: the distribution of the site pattern on the gene tree `ab|cd`,
+  and the expected weight of one site;
 * `siteWeight π`: the weights of CASTER-site for the topology `ab|cd`, as ASTER implements them:
   `φ_R(x_a, x_b) φ_Y(x_c, x_d) + φ_Y(x_a, x_b) φ_R(x_c, x_d)`, with `φ_R(x, y) = 2 π_A π_G` for two
   equal purines, `-(π_A² + π_G²)` for two distinct purines and `0` otherwise, and `φ_Y` the same for
   pyrimidines. These are the weights of the supplement's counting formula and proof (Eqs. S9 and
   S31); Fig. 1D and the supplementary table (p. S5) print the weights of the columns `R₁R₂Y₁Y₁`
-  and `R₁R₁Y₁Y₂` (and their mirror images) exchanged;
-* `f84_expected_true`, `f84_expected_alt` (`caster:prop2`): the expected weight of `ab|cd` is
+  and `R₁R₁Y₁Y₂` (and their mirror images) exchanged (`printedSiteWeight`);
+* `f84_expected_true`, `f84_expected_alt`: the expected weight of `ab|cd` is
   `8 π_A π_G π_C π_T Π_R Π_Y e^{-(1+κ)(ℓ_a + ℓ_b + ℓ_c + ℓ_d)} (1 - e^{-ℓ_e})`, and those of
-  `ac|bd` and `ad|bc` are `0`; so `ab|cd` has the largest expected weight when `ℓ_e > 0`;
-* `printedSiteWeight`, `printed_not_consistent`: with the weights of Fig. 1D and of the
-  supplementary table as printed, the topology of the gene tree can have a smaller expected weight
-  than an alternative, already under F81 (`κ = 0`) and without incomplete lineage sorting;
-* `jc69`, `jcWeight`, `jc69_expected_gap` (`caster:prop2`, JC69,
-  Fig. 1C): under JC69 the expected weight of `ab|cd` exceeds those of the alternatives, which are
-  equal, by `(3/4) e^{-(ℓ_a + ℓ_b + ℓ_c + ℓ_d)} (1 - e^{-ℓ_e})`.
+  `ac|bd` and `ad|bc` are `0`; `f84_expected_lt`: so `ab|cd` has the largest expected weight when
+  `ℓ_e > 0`, for every `κ` and positive frequencies;
+* `jc69`, `jcWeight`: JC69 (F84 with equal frequencies and `κ = 0`, `jc69_eq_f84`) and its weights
+  (Fig. 1C).
 
-These are proved here. lean4-caster, which this repository requires, proves the same step in its
-own terms, with F84 normalized to one expected substitution per unit length (Eq. S35):
-`Caster.prop2_f84`, `Caster.prop2_jc69` and `Caster.prop2_site` for the gaps, and
-`Caster.printed_not_prop2` for the printed weights. `Aster/External/Zhang2025/Bridge.lean` relates
-the two formalizations (`siteWeight_eq_f84Weight`, `expectedWeight_f84_eq`).
+The expected weights themselves are proved here: the supplement states the gap of `ab|cd` over its
+alternatives, not their values. CASTER's Proposition 2 as the supplement states it, for F84 and
+JC69, and the failure of the printed weights are in `Aster/External/Zhang2025/Prop2.lean`, proved
+from lean4-caster through the bridges of `Aster/External/Zhang2025/Bridge.lean`.
 -/
 
 @[expose] public noncomputable section
@@ -359,8 +356,9 @@ private theorem assemble_alt (Pe : Base → Base → ℝ) (r : ℝ) (Φ₁ Ψ₁
     r * π A * Ψ₂ T A * c₃ A rfl + r * π G * Ψ₂ T G * c₃ G rfl +
     r * π C * Φ₂ G C * c₄ C rfl + r * π T * Φ₂ G T * c₄ T rfl
 
-/-- **CASTER-site, the expected weight of the topology of the gene tree** (`caster:prop2`).
-lean4-caster proves the gap over the alternatives as `Caster.prop2_f84`. -/
+/-- **CASTER-site, the expected weight of the topology of the gene tree** (`caster:prop2`), for
+every `κ` and frequencies `π`. The supplement and lean4-caster state the gap over the alternatives
+(`f84_expected_gap`, from `Caster.prop2_f84`), not this value. -/
 theorem f84_expected_true (κ : ℝ)
     (ℓa ℓb ℓc ℓd ℓe : ℝ) :
     expectedWeight π (f84 π κ) ℓa ℓb ℓc ℓd ℓe (siteWeight π) =
@@ -380,8 +378,8 @@ theorem f84_expected_true (κ : ℝ)
     Real.exp_add, Real.exp_add, Real.exp_add]
   ring
 
-/-- **CASTER-site, the expected weights of the alternatives** (`caster:prop2`): `0`.
-lean4-caster proves their equality as `Caster.prop2_f84`. -/
+/-- **CASTER-site, the expected weights of the alternatives** (`caster:prop2`): `0`. The supplement
+and lean4-caster state that they are equal (`f84_expected_gap`, from `Caster.prop2_f84`). -/
 theorem f84_expected_alt (κ : ℝ)
     (ℓa ℓb ℓc ℓd ℓe : ℝ) :
     expectedWeight π (f84 π κ) ℓa ℓb ℓc ℓd ℓe (toACBD (siteWeight π)) = 0 ∧
@@ -432,60 +430,6 @@ theorem f84_expected_lt (hpos : ∀ x, 0 < π x) (κ : ℝ)
     positivity
   exact ⟨h₁ ▸ h, h₂ ▸ h⟩
 
-/-- The weights of Fig. 1D as printed are products of a weight on the purines with the constants
-of `φ_Y` and a weight on the pyrimidines with the constants of `φ_R`. -/
-private theorem printedSiteWeight_eq :
-    printedSiteWeight π = fun xa xb xc xd =>
-      (if xa.IsPurine ∧ xb.IsPurine then
-          (if xa = xb then 2 * π C * π T else -(π C ^ 2 + π T ^ 2)) else 0) *
-        (if ¬ xc.IsPurine ∧ ¬ xd.IsPurine then
-          (if xc = xd then 2 * π A * π G else -(π A ^ 2 + π G ^ 2)) else 0) +
-      (if ¬ xa.IsPurine ∧ ¬ xb.IsPurine then
-          (if xa = xb then 2 * π A * π G else -(π A ^ 2 + π G ^ 2)) else 0) *
-        (if xc.IsPurine ∧ xd.IsPurine then
-          (if xc = xd then 2 * π C * π T else -(π C ^ 2 + π T ^ 2)) else 0) := by
-  funext xa xb xc xd
-  simp only [printedSiteWeight]
-  cases xa.IsPurine <;> cases xb.IsPurine <;> cases xc.IsPurine <;> cases xd.IsPurine <;>
-    simp <;> split_ifs <;> ring
-
-/-- **The weights of Fig. 1D and of the supplementary table, as printed, are not consistent.**
-With base frequencies `(π_A, π_C, π_G, π_T) = (2/5, 1/5, 1/10, 3/10)`, under F81 (`κ = 0`), on a
-gene tree `ab|cd` with positive branch lengths, the expected printed weight of `ab|cd` is smaller
-than that of `ac|bd`. lean4-caster proves the same as `Caster.printed_not_prop2`. -/
-theorem printed_not_consistent :
-    ∃ (π : Base → ℝ) (ℓa ℓb ℓc ℓd ℓe : ℝ), (∀ x, 0 < π x) ∧ ∑ x, π x = 1 ∧ 0 < ℓa ∧ 0 < ℓb ∧
-      0 < ℓc ∧ 0 < ℓd ∧ 0 < ℓe ∧
-      expectedWeight π (f84 π 0) ℓa ℓb ℓc ℓd ℓe (printedSiteWeight π) <
-        expectedWeight π (f84 π 0) ℓa ℓb ℓc ℓd ℓe (toACBD (printedSiteWeight π)) := by
-  set π₀ : Base → ℝ := fun | A => 2 / 5 | C => 1 / 5 | G => 1 / 10 | T => 3 / 10 with hπ₀
-  have hex : ∀ r : ℝ, 1 < r → ∃ ℓ : ℝ, 0 < ℓ ∧ exp (-ℓ) = r⁻¹ := fun r hr => by
-    obtain ⟨ℓ, hℓ⟩ : r ∈ Set.range exp := by
-      rw [Real.range_exp]
-      exact (lt_trans one_pos hr : 0 < r)
-    exact ⟨ℓ, Real.one_lt_exp_iff.mp (hℓ ▸ hr), by rw [Real.exp_neg, hℓ]⟩
-  obtain ⟨ℓ₁, h₁, e₁⟩ := hex (20 / 19) (by norm_num)
-  obtain ⟨ℓ₂, h₂, e₂⟩ := hex (5 / 3) (by norm_num)
-  obtain ⟨ℓ₃, h₃, e₃⟩ := hex (100 / 99) (by norm_num)
-  have hf : ∀ ℓ u x, f84 π₀ 0 ℓ u x = exp (-ℓ) * (if u = x then 1 else 0) + (1 - exp (-ℓ)) * π₀ x :=
-    fun ℓ u x => by simp only [f84, add_zero, one_mul, sub_self, zero_mul]
-  refine ⟨π₀, ℓ₁, ℓ₁, ℓ₂, ℓ₂, ℓ₃, fun x => by cases x <;> norm_num [hπ₀],
-    by rw [sum_base]; norm_num [hπ₀], h₁, h₁, h₂, h₂, h₃, ?_⟩
-  have hac : toACBD (printedSiteWeight π₀) = fun xa xb xc xd =>
-      (if xa.IsPurine ∧ xc.IsPurine then
-          (if xa = xc then 2 * π₀ C * π₀ T else -(π₀ C ^ 2 + π₀ T ^ 2)) else 0) *
-        (if ¬ xb.IsPurine ∧ ¬ xd.IsPurine then
-          (if xb = xd then 2 * π₀ A * π₀ G else -(π₀ A ^ 2 + π₀ G ^ 2)) else 0) +
-      (if ¬ xa.IsPurine ∧ ¬ xc.IsPurine then
-          (if xa = xc then 2 * π₀ A * π₀ G else -(π₀ A ^ 2 + π₀ G ^ 2)) else 0) *
-        (if xb.IsPurine ∧ xd.IsPurine then
-          (if xb = xd then 2 * π₀ C * π₀ T else -(π₀ C ^ 2 + π₀ T ^ 2)) else 0) := by
-    rw [printedSiteWeight_eq]; rfl
-  rw [hac, printedSiteWeight_eq, expectedWeight_add, expectedWeight_add, expectedWeight_mul_ab,
-    expectedWeight_mul_ab, expectedWeight_mul_ac, expectedWeight_mul_ac]
-  simp only [sum_base, hf, e₁, e₂, e₃]
-  norm_num [hπ₀, IsPurine]
-
 /-! ### JC69 -/
 
 /-- **The JC69 transition probabilities** along a branch of length `ℓ` (F84 with equal
@@ -504,124 +448,6 @@ def jcWeight (xa xb xc xd : Base) : ℝ :=
 theorem jc69_eq_f84 (ℓ : ℝ) : jc69 ℓ = f84 (fun _ => 1 / 4) 0 ℓ := by
   funext x y
   simp only [jc69, f84, add_zero, one_mul, sub_self, zero_mul]
-  ring
-
-/-- The weights of CASTER-site under JC69 from those under F84 with equal frequencies, for the three
-ways (`R/Y`, and through `swap C G` and `swap G T` the others) to lump the bases into two pairs, up
-to the patterns of four distinct bases. -/
-private theorem jcWeight_eq (xa xb xc xd : Base) :
-    jcWeight xa xb xc xd =
-      32 * (siteWeight (fun _ => 1 / 4) xa xb xc xd +
-        siteWeight (fun _ => 1 / 4) (Equiv.swap C G xa) (Equiv.swap C G xb) (Equiv.swap C G xc)
-          (Equiv.swap C G xd) +
-        siteWeight (fun _ => 1 / 4) (Equiv.swap G T xa) (Equiv.swap G T xb) (Equiv.swap G T xc)
-          (Equiv.swap G T xd)) -
-      1 / 2 * (if xa ≠ xb ∧ xa ≠ xc ∧ xa ≠ xd ∧ xb ≠ xc ∧ xb ≠ xd ∧ xc ≠ xd then 1 else 0) := by
-  cases xa <;> cases xb <;> cases xc <;> cases xd <;>
-    norm_num [jcWeight, siteWeight, phiR, phiY, IsPurine, Equiv.swap_apply_of_ne_of_ne]
-
-
-/-- `jcWeight_eq` for the weights of `ac|bd`. -/
-private theorem jcWeight_acbd_eq (xa xb xc xd : Base) :
-    toACBD jcWeight xa xb xc xd =
-      32 * (toACBD (siteWeight (fun _ => 1 / 4)) xa xb xc xd +
-        toACBD (siteWeight (fun _ => 1 / 4)) (Equiv.swap C G xa) (Equiv.swap C G xb)
-          (Equiv.swap C G xc) (Equiv.swap C G xd) +
-        toACBD (siteWeight (fun _ => 1 / 4)) (Equiv.swap G T xa) (Equiv.swap G T xb)
-          (Equiv.swap G T xc) (Equiv.swap G T xd)) -
-      1 / 2 * (if xa ≠ xb ∧ xa ≠ xc ∧ xa ≠ xd ∧ xb ≠ xc ∧ xb ≠ xd ∧ xc ≠ xd then 1 else 0) := by
-  have hI : (xa ≠ xc ∧ xa ≠ xb ∧ xa ≠ xd ∧ xc ≠ xb ∧ xc ≠ xd ∧ xb ≠ xd) ↔
-      (xa ≠ xb ∧ xa ≠ xc ∧ xa ≠ xd ∧ xb ≠ xc ∧ xb ≠ xd ∧ xc ≠ xd) :=
-    ⟨fun ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ => ⟨h₂, h₁, h₃, h₄.symm, h₆, h₅⟩,
-      fun ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ => ⟨h₂, h₁, h₃, h₄.symm, h₆, h₅⟩⟩
-  simp only [toACBD, jcWeight_eq, hI]
-
-/-- `jcWeight_eq` for the weights of `ad|bc`. -/
-private theorem jcWeight_adbc_eq (xa xb xc xd : Base) :
-    toADBC jcWeight xa xb xc xd =
-      32 * (toADBC (siteWeight (fun _ => 1 / 4)) xa xb xc xd +
-        toADBC (siteWeight (fun _ => 1 / 4)) (Equiv.swap C G xa) (Equiv.swap C G xb)
-          (Equiv.swap C G xc) (Equiv.swap C G xd) +
-        toADBC (siteWeight (fun _ => 1 / 4)) (Equiv.swap G T xa) (Equiv.swap G T xb)
-          (Equiv.swap G T xc) (Equiv.swap G T xd)) -
-      1 / 2 * (if xa ≠ xb ∧ xa ≠ xc ∧ xa ≠ xd ∧ xb ≠ xc ∧ xb ≠ xd ∧ xc ≠ xd then 1 else 0) := by
-  have hI : (xa ≠ xd ∧ xa ≠ xb ∧ xa ≠ xc ∧ xd ≠ xb ∧ xd ≠ xc ∧ xb ≠ xc) ↔
-      (xa ≠ xb ∧ xa ≠ xc ∧ xa ≠ xd ∧ xb ≠ xc ∧ xb ≠ xd ∧ xc ≠ xd) :=
-    ⟨fun ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ => ⟨h₂, h₃, h₁, h₆, h₄.symm, h₅.symm⟩,
-      fun ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ => ⟨h₃, h₁, h₂, h₅.symm, h₆.symm, h₄⟩⟩
-  simp only [toADBC, jcWeight_eq, hI]
-
-/-- The expected weight is linear in the weights. -/
-private theorem expectedWeight_lin (P : ℝ → Base → Base → ℝ) (ℓa ℓb ℓc ℓd ℓe a b : ℝ)
-    (w₁ w₂ w₃ w₄ : Base → Base → Base → Base → ℝ) :
-    expectedWeight π P ℓa ℓb ℓc ℓd ℓe (fun xa xb xc xd =>
-        a * (w₁ xa xb xc xd + w₂ xa xb xc xd + w₃ xa xb xc xd) - b * w₄ xa xb xc xd) =
-      a * (expectedWeight π P ℓa ℓb ℓc ℓd ℓe w₁ + expectedWeight π P ℓa ℓb ℓc ℓd ℓe w₂ +
-        expectedWeight π P ℓa ℓb ℓc ℓd ℓe w₃) - b * expectedWeight π P ℓa ℓb ℓc ℓd ℓe w₄ := by
-  simp only [expectedWeight, mul_add, Finset.mul_sum, ← Finset.sum_add_distrib,
-    ← Finset.sum_sub_distrib]
-  refine Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
-    Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ => ?_
-  ring
-
-/-- JC69 is invariant under relabelling the bases. -/
-private theorem jc69_perm (σ : Base ≃ Base) (ℓ : ℝ) (u v : Base) :
-    jc69 ℓ (σ u) (σ v) = jc69 ℓ u v := by
-  simp [jc69, σ.injective.eq_iff]
-
-/-- Under JC69, relabelling the bases in the weights does not change the expected weight. -/
-private theorem expectedWeight_jc69_perm (σ : Base ≃ Base) (ℓa ℓb ℓc ℓd ℓe : ℝ)
-    (w : Base → Base → Base → Base → ℝ) :
-    expectedWeight (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe
-        (fun xa xb xc xd => w (σ xa) (σ xb) (σ xc) (σ xd)) =
-      expectedWeight (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe w := by
-  have hpp : ∀ xa xb xc xd,
-      patternProb (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe xa xb xc xd =
-        patternProb (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe
-          (σ xa) (σ xb) (σ xc) (σ xd) := fun xa xb xc xd => by
-    unfold patternProb
-    exact Fintype.sum_equiv σ _ _ fun u => Fintype.sum_equiv σ _ _ fun v => by
-      simp only [jc69_perm]
-  unfold expectedWeight
-  exact Fintype.sum_equiv σ _ _ fun xa => Fintype.sum_equiv σ _ _ fun xb =>
-    Fintype.sum_equiv σ _ _ fun xc => Fintype.sum_equiv σ _ _ fun xd => by
-      rw [hpp xa xb xc xd]
-
-/-- Under JC69, the expected weight of weights symmetrized over the three lumpings. -/
-private theorem expectedWeight_jc69_sym (ℓa ℓb ℓc ℓd ℓe : ℝ)
-    (W w I : Base → Base → Base → Base → ℝ)
-    (h : ∀ xa xb xc xd, W xa xb xc xd = 32 * (w xa xb xc xd +
-      w (Equiv.swap C G xa) (Equiv.swap C G xb) (Equiv.swap C G xc) (Equiv.swap C G xd) +
-      w (Equiv.swap G T xa) (Equiv.swap G T xb) (Equiv.swap G T xc) (Equiv.swap G T xd)) -
-      1 / 2 * I xa xb xc xd) :
-    expectedWeight (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe W =
-      96 * expectedWeight (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe w -
-        1 / 2 * expectedWeight (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe I := by
-  rw [show W = _ from funext fun xa => funext fun xb => funext fun xc => funext fun xd =>
-      h xa xb xc xd,
-    expectedWeight_lin, expectedWeight_jc69_perm, expectedWeight_jc69_perm]
-  ring
-
-/-- **CASTER-site under JC69** (`caster:prop2`, Fig. 1C): the alternatives have equal expected
-weights, and that of `ab|cd` exceeds them by `(3/4) e^{-(ℓ_a + ℓ_b + ℓ_c + ℓ_d)} (1 - e^{-ℓ_e})`.
-lean4-caster proves the same as `Caster.prop2_jc69`, with lengths in expected substitutions
-(`3/4` of the lengths here). -/
-theorem jc69_expected_gap (ℓa ℓb ℓc ℓd ℓe : ℝ) :
-    expectedWeight (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe jcWeight -
-        expectedWeight (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe (toACBD jcWeight) =
-      3 / 4 * exp (-(ℓa + ℓb + ℓc + ℓd)) * (1 - exp (-ℓe)) ∧
-    expectedWeight (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe (toACBD jcWeight) =
-      expectedWeight (fun _ => 1 / 4) (fun ℓ => jc69 ℓ) ℓa ℓb ℓc ℓd ℓe (toADBC jcWeight) := by
-  have hP : (fun ℓ => jc69 ℓ) = f84 (fun _ => 1 / 4) 0 := funext jc69_eq_f84
-  have htrue := f84_expected_true (π := fun _ => (1 : ℝ) / 4) 0 ℓa ℓb ℓc ℓd ℓe
-  obtain ⟨hac, had⟩ := f84_expected_alt (π := fun _ => (1 : ℝ) / 4) 0 ℓa ℓb ℓc ℓd ℓe
-  rw [← hP] at htrue hac had
-  rw [expectedWeight_jc69_sym ℓa ℓb ℓc ℓd ℓe jcWeight _ _ jcWeight_eq,
-    expectedWeight_jc69_sym ℓa ℓb ℓc ℓd ℓe (toACBD jcWeight) _ _ jcWeight_acbd_eq,
-    expectedWeight_jc69_sym ℓa ℓb ℓc ℓd ℓe (toADBC jcWeight) _ _ jcWeight_adbc_eq,
-    htrue, hac, had]
-  refine ⟨?_, rfl⟩
-  simp only [piR, piY, add_zero, one_mul]
   ring
 
 end External.Zhang2025

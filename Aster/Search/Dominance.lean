@@ -74,11 +74,11 @@ theorem IsGreedyPlacement.agrees_of_dominates {w : QuartetTree X → ℝ} {S : F
   have hbin : IsBinaryClusterTree univ (insert i Y) (PhyloAstral.place R U' i) := hR.place hi hU'
   have hu : ∀ s s', Displays (PhyloAstral.place R U' i) s →
       Displays (PhyloAstral.place R U' i) s' → s.taxa = s'.taxa → s = s' :=
-    fun _ _ h h' e => Wastral.displays_eq_of_nested_or_disjoint hbin.laminar h h' e
+    fun _ _ h h' e => displays_eq_of_nested_or_disjoint hbin.laminar h h' e
   by_contra hnot
   obtain ⟨s, hsY, hds, hnds⟩ := Wastral.exists_of_not_agrees hS hu hnot
   have hlt := (Wastral.quartetSupport_restrictWeight_lt (c := w)
-    (fun q hq h4 => Wastral.exists_displays_of_isBinaryClusterTree hbin hq h4) hu
+    (fun q hq h4 => hbin.exists_displays hq h4) hu
     (fun q _ h4 => hS.exists_displays h4)
     (fun s s' h h' e => hS.isUnrootedTree.displays_unique h h' e)
     (fun s _ hs r hr => hm s hs r hr)).2 ⟨s, hsY, hds, hnds⟩
@@ -111,8 +111,8 @@ the species, in any order, is `S` once unrooted. The argument of wASTRAL's Theor
 theorem IsGreedyTree.unroot_eq_of_dominates {w : QuartetTree X → ℝ} {S : Finset (Finset X)}
     (hS : IsBinaryTree S) (hm : Dominates w S) {l : List X} {R : Finset (Finset X)}
     (h : IsGreedyTree w l univ R) : unroot R = S :=
-  Astral.eq_of_forall_displays h.isBinaryTree_unroot hS fun s hs =>
-    (h.agrees_of_dominates hS hm s (subset_univ _)).1 (Wastral.displays_unroot_iff.1 hs)
+  h.isBinaryTree_unroot.eq_of_forall_displays hS fun s hs =>
+    (h.agrees_of_dominates hS hm s (subset_univ _)).1 (Phylogenetics.displays_unroot_iff.1 hs)
 
 /-! ### The search -/
 
@@ -125,7 +125,7 @@ theorem IsInitialTree.eq_of_dominates {w : QuartetTree X → ℝ} {S : Finset (F
     (h : IsInitialTree w T) : T = S := by
   obtain ⟨l, R, hg, himp⟩ := h
   rw [hg.unroot_eq_of_dominates hS hm] at himp
-  exact himp.eq_of_isWQCOptimal ((isWQCOptimal_iff_of_dominates hS hm S).2 rfl)
+  exact himp.eq_of_isWQCOptimal ((PhyloAstral.isWQCOptimal_iff_of_dominates hS hm S).2 rfl)
 
 /-- **The ASTER search returns the dominant tree** (`aster:dp`, with `aster:placement` and
 `aster:nni`). If the quartet trees of the binary tree `S` outweigh their alternatives, then for

@@ -126,7 +126,7 @@ theorem IsQuartetConsistent.tendsto_optimal {P : Measure Ω} [IsProbabilityMeasu
     (h : IsQuartetConsistent P W S) :
     Tendsto (fun k => P {ω | ∀ T, IsWQCOptimal (W k ω) T ↔ T = S}) atTop (𝓝 1) :=
   tendsto_of_tendsto_of_tendsto_of_le_of_le h.tendsto_dominates tendsto_const_nhds
-    (fun _ => measure_mono fun _ hω => isWQCOptimal_iff_of_dominates hS hω)
+    (fun _ => measure_mono fun _ hω => PhyloAstral.isWQCOptimal_iff_of_dominates hS hω)
     (fun _ => prob_le_one)
 
 /-! ### Independent units -/

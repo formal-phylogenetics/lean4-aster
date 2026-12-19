@@ -1,6 +1,7 @@
 module
 
 public import Astral.Approach.Theorem1
+public import PhyloAstral.Dominance
 
 /-!
 # The objective of the ASTER tools: a score summed over all induced quartet trees
@@ -22,7 +23,10 @@ of largest score, `Phylogenetics.IsWQCOptimal w T` (weighted quartet consensus).
 * `Dominates`, `quartetSupport_lt_of_dominates`: when every quartet tree of a binary tree `S` has a
   larger weight than both alternatives on its four species, `S` has a larger score than every other
   binary tree. This is the argument of Mirarab et al. 2014, Theorem 2 (`Astral.score_lt_of_margin`,
-  for the gene-tree counts), for any weights.
+  for the gene-tree counts), for any weights: the dominance of lean4-phylo-astral
+  (`PhyloAstral.Dominates`, `PhyloAstral.quartetSupport_lt_of_dominates`), with its consequence
+  that the binary trees of largest score are then exactly `S`
+  (`PhyloAstral.isWQCOptimal_iff_of_dominates`).
 
 Trees are given by the sides of their splits, as in `Phylogenetics` (`Phylogenetics.IsBinaryTree`).
 -/
@@ -61,64 +65,18 @@ theorem quartetSupport_eq_sum_quartets (w : QuartetTree X → ℝ) (T : Finset (
 
 /-- Every quartet tree of `S` has a larger weight than both alternatives on its four species: the
 condition under which `S` is the unique optimum (Zhang and Mirarab 2022b, condition (6) of
-Theorem 4). -/
-def Dominates (w : QuartetTree X → ℝ) (S : Finset (Finset X)) : Prop :=
-  ∀ s, Displays S s → ∀ r ∈ s.alternatives, w r < w s
+Theorem 4). The dominance of lean4-phylo-astral, `PhyloAstral.Dominates`. -/
+abbrev Dominates (w : QuartetTree X → ℝ) (S : Finset (Finset X)) : Prop :=
+  PhyloAstral.Dominates w S
 
 /-- **The unique maximum.** If every quartet tree of the binary tree `S` dominates its alternatives,
 `S` has a larger score than every other binary tree. The argument of Mirarab et al. 2014,
 Theorem 2: on each set of four species, the quartet tree of `S` has the largest weight, and a binary
-tree other than `S` misses one of them (`Astral.eq_of_forall_displays`). -/
+tree other than `S` misses one of them. lean4-phylo-astral's
+`PhyloAstral.quartetSupport_lt_of_dominates`. -/
 theorem quartetSupport_lt_of_dominates {w : QuartetTree X → ℝ} {S : Finset (Finset X)}
     (hS : IsBinaryTree S) (hm : Dominates w S) {T : Finset (Finset X)} (hT : IsBinaryTree T)
-    (hne : T ≠ S) : quartetSupport w T < quartetSupport w S := by
-  have hUs := hS.isUnrootedTree
-  have hU := hT.isUnrootedTree
-  let star : QuartetTree X → QuartetTree X := fun q => (hS.exists_displays q.card_taxa).choose
-  have hstar : ∀ q, star q ∈ treesOn q.taxa ∧ Displays S (star q) := fun q =>
-    (hS.exists_displays q.card_taxa).choose_spec
-  have hle : ∀ q, Displays T q → w q ≤ w (star q) := fun q _ => by
-    by_cases h : q = star q
-    · rw [← h]
-    · exact (hm (star q) (hstar q).2 q (QuartetTree.mem_alternatives.2
-        ⟨(mem_treesOn.1 (hstar q).1).symm, h⟩)).le
-  obtain ⟨q₀, hq₀, hq₀'⟩ : ∃ q, Displays T q ∧ ¬ Displays S q := by
-    by_contra hno
-    push Not at hno
-    exact hne (Astral.eq_of_forall_displays hT hS hno)
-  have hq₀s : q₀ ≠ star q₀ := fun h => hq₀' (h ▸ (hstar q₀).2)
-  unfold quartetSupport
-  rw [← sum_filter, ← sum_filter]
-  calc ∑ q ∈ univ.filter (fun q => Displays T q), w q
-      < ∑ q ∈ univ.filter (fun q => Displays T q), w (star q) := by
-        refine sum_lt_sum (fun q hq => hle q (mem_filter.1 hq).2)
-          ⟨q₀, mem_filter.2 ⟨mem_univ _, hq₀⟩, ?_⟩
-        exact hm (star q₀) (hstar q₀).2 q₀ (QuartetTree.mem_alternatives.2
-          ⟨(mem_treesOn.1 (hstar q₀).1).symm, hq₀s⟩)
-    _ = ∑ q ∈ univ.filter (fun q => Displays S q), w q := by
-        refine sum_bij (fun q _ => star q) (fun q _ => mem_filter.2 ⟨mem_univ _, (hstar q).2⟩)
-          (fun q hq q' hq' h => ?_) (fun q' hq' => ?_) (fun _ _ => rfl)
-        · have ht : q.taxa = q'.taxa := by
-            rw [← mem_treesOn.1 (hstar q).1, ← mem_treesOn.1 (hstar q').1, h]
-          exact hU.displays_unique (mem_filter.1 hq).2 (mem_filter.1 hq').2 ht
-        · obtain ⟨q, hq, hdq⟩ := hT.exists_displays q'.card_taxa
-          refine ⟨q, mem_filter.2 ⟨mem_univ _, hdq⟩, ?_⟩
-          have ht : (star q).taxa = q'.taxa := by
-            rw [mem_treesOn.1 (hstar q).1, mem_treesOn.1 hq]
-          exact hUs.displays_unique (hstar q).2 (mem_filter.1 hq').2 ht
-
-/-- Under dominance, the binary trees of largest score are exactly `S`. -/
-theorem isWQCOptimal_iff_of_dominates {w : QuartetTree X → ℝ} {S : Finset (Finset X)}
-    (hS : IsBinaryTree S) (hm : Dominates w S) (T : Finset (Finset X)) :
-    IsWQCOptimal w T ↔ T = S := by
-  constructor
-  · rintro ⟨hT, hle⟩
-    by_contra hne
-    exact absurd (hle S hS) (not_le.2 (quartetSupport_lt_of_dominates hS hm hT hne))
-  · rintro rfl
-    refine ⟨hS, fun T' hT' => ?_⟩
-    by_cases h : T' = T
-    · rw [h]
-    · exact (quartetSupport_lt_of_dominates hS hm hT' h).le
+    (hne : T ≠ S) : quartetSupport w T < quartetSupport w S :=
+  PhyloAstral.quartetSupport_lt_of_dominates hS hm hT hne
 
 end Aster
