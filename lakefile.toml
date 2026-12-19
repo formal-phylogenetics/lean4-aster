@@ -70,7 +70,7 @@ rev = "b59d821ca072f4f6a90497c02d399cd7c0b30f4f"
 [[require]]
 name = "AstralPro"
 git = "https://github.com/formal-phylogenetics/lean4-astral-pro"
-rev = "5bfc3766e1ec1cc04e588e354d1d6e1348de6c6e"
+rev = "e02196f37bfd1bc3d27b313bcad09d48e8a3d581"
 
 # ASTRAL-multi (Rabiee, Sayyari, Mirarab 2019): consistency with several individuals per species.
 [[require]]
