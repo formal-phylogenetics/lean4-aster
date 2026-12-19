@@ -63,14 +63,14 @@ rev = "7862af86188b7bb9f061f5ed0caae790e7c87aed"
 [[require]]
 name = "AstralIII"
 git = "https://github.com/formal-phylogenetics/lean4-astral-iii"
-rev = "a01d5dc5432a90136c9fb70feb3ea62be1a51447"
+rev = "b59d821ca072f4f6a90497c02d399cd7c0b30f4f"
 
 # ASTRAL-Pro (Zhang et al. 2020): its score, its consistency under duplication and loss, and its
 # agreement with ASTRAL on single-copy gene trees.
 [[require]]
 name = "AstralPro"
 git = "https://github.com/formal-phylogenetics/lean4-astral-pro"
-rev = "12cbf2f1ac41e90ddb3d22775022aca09451e869"
+rev = "fae98298e86479b1e2843880eb13afdfa23657a0"
 
 # ASTRAL-multi (Rabiee, Sayyari, Mirarab 2019): consistency with several individuals per species.
 [[require]]
