@@ -6,9 +6,9 @@ taxa and thousands of genes*, Bioinformatics 31(12) (2015) i44–i52,
 
 Formalized in [lean4-astral-ii](https://github.com/formal-phylogenetics/lean4-astral-ii), which
 this repository requires. The statement of [`Polytomies.lean`](Polytomies.lean) is proved by the
-theorem of lean4-astral-ii that its docstring names ([`AstralII.poly_intact`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/614de491f38b7df1774c73f5c7ef8c3d46a34dd7/AstralII/Method/Polytomies.lean#L506)); the label is that of
+theorem of lean4-astral-ii that its docstring names ([`AstralII.poly_intact`](https://github.com/formal-phylogenetics/lean4-astral-ii/blob/e31da62003a7aedef0492d2f87db8ccf803a35a8/AstralII/Method/Polytomies.lean#L506)); the label is that of
 lean4-astral-ii's routes, prefixed with `astral-ii:`. lean4-astral-iii, which this repository
-requires too, states the same result as [`External.MirarabWarnow2015.weight_formula`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/fe3fe03e33b4b5b02e37d5ba0c4904a9727ae7c5/AstralIII/External/MirarabWarnow2015/WeightFormula.lean#L32).
+requires too, states the same result as [`External.MirarabWarnow2015.weight_formula`](https://github.com/formal-phylogenetics/lean4-astral-iii/blob/c9e8328471fb9f4f804455b3d989649ef01c07d3/AstralIII/External/MirarabWarnow2015/WeightFormula.lean#L32).
 
 ## The statement and how ASTER uses it
 
